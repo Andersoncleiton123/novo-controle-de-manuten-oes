@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   Users,
   ScrollText,
+  FileText,
   LogOut,
   Menu,
   X,
@@ -39,6 +40,7 @@ const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   ShieldCheck,
   Users,
   ScrollText,
+  FileText,
 };
 
 function isActive(href: string, pathname: string, search: URLSearchParams | null) {
@@ -126,7 +128,7 @@ export function AppShell({ children, usuario }: { children: React.ReactNode; usu
   return (
     <div className="min-h-screen bg-slate-50">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-gray-200 bg-white lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 print:!hidden flex-col border-r border-gray-200 bg-white lg:flex">
         <div className="flex items-center gap-2 border-b border-gray-100 px-4 py-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/icons/icon-192.png" alt="Unic Service" className="h-9 w-9 rounded-lg" />
@@ -140,7 +142,7 @@ export function AppShell({ children, usuario }: { children: React.ReactNode; usu
       </aside>
 
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3 lg:hidden">
+      <header className="sticky top-0 z-20 print:hidden flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3 lg:hidden">
         <div className="flex items-center gap-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/icons/icon-192.png" alt="Unic Service" className="h-8 w-8 rounded-lg" />
@@ -176,7 +178,7 @@ export function AppShell({ children, usuario }: { children: React.ReactNode; usu
         </div>
       ) : null}
 
-      <main className="lg:pl-64">
+      <main className="lg:pl-64 print:pl-0">
         <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8 lg:py-8">{children}</div>
       </main>
     </div>
