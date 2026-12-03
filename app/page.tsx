@@ -5,6 +5,7 @@ import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PlacaMercosul } from "@/components/ui/PlacaMercosul";
 import { Badge } from "@/components/ui/Badge";
+import { LinkButton } from "@/components/ui/Button";
 import { formatCurrency, formatDate, formatHoras, formatKm, formatRestante } from "@/lib/format";
 import {
   NIVEL_ALERTA_COLOR,
@@ -23,6 +24,7 @@ import {
   ClipboardList,
   CircleDollarSign,
   CheckCircle2,
+  FileText,
 } from "lucide-react";
 
 export const revalidate = 0;
@@ -109,9 +111,15 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold text-gray-900">Dashboard</h1>
-        <p className="text-sm text-gray-500">Visão geral da frota Unic Car.</p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-xl font-semibold text-gray-900">Dashboard</h1>
+          <p className="text-sm text-gray-500">Visão geral da frota Unic Car.</p>
+        </div>
+        <LinkButton href="/relatorios" variant="secondary">
+          <FileText className="h-4 w-4" />
+          Relatório mensal
+        </LinkButton>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
