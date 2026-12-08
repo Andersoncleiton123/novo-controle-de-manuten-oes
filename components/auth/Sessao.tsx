@@ -35,11 +35,22 @@ export function Sessao({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  // Sem usuário numa tela protegida: confere a sessão de novo (pode ter acabado de entrar)
+  // e só então manda para o login.
+  const semUsuario = !estado.carregando && !estado.usuario;
   useEffect(() => {
-    if (!estado.carregando && !estado.usuario && !publica) {
-      window.location.replace("/login");
-    }
-  }, [estado, publica]);
+    if (publica || !semUsuario) return;
+    let ativo = true;
+    limparUsuarioAtual();
+    getUsuarioAtual().then((usuario) => {
+      if (!ativo) return;
+      if (usuario) setEstado({ carregando: false, usuario });
+      else window.location.replace("/login");
+    });
+    return () => {
+      ativo = false;
+    };
+  }, [publica, semUsuario, pathname]);
 
   if (publica) return <>{children}</>;
   if (estado.carregando || !estado.usuario) {

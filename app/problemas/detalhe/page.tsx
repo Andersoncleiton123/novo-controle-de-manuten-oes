@@ -41,9 +41,14 @@ async function renderProblemaDetailPage({ params }: { params: Promise<{ id: stri
     .eq("entity_id", id)
     .returns<Attachment[]>();
 
+  // Arquivos privados: cada visualização usa um link temporário (1 hora).
+  const caminhos = (attachments ?? []).map((a) => a.storage_path);
+  const { data: links } = caminhos.length
+    ? await supabase.storage.from("attachments").createSignedUrls(caminhos, 3600)
+    : { data: [] as { path: string | null; signedUrl: string }[] };
   const attachmentsWithUrl = (attachments ?? []).map((a) => ({
     ...a,
-    url: supabase.storage.from("attachments").getPublicUrl(a.storage_path).data.publicUrl,
+    url: links?.find((l) => l.path === a.storage_path)?.signedUrl ?? "#",
   }));
 
   const resolveAction = updateIssueStatus.bind(null, id, "resolvido");

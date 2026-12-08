@@ -1,0 +1,40 @@
+# Cópia mensal das fotos, vídeos e documentos (Supabase Storage) para o Google Drive.
+# O backup do banco não inclui os arquivos; esta rotina cobre essa parte.
+#
+# Segredos necessários:
+#   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY – leitura dos arquivos (chave de serviço: só aqui, nunca no app)
+#   RCLONE_CONFIG – configuração do rclone com o remoto "drive" (Google Drive da empresa)
+name: Backup mensal dos arquivos
+
+on:
+  schedule:
+    - cron: "0 7 1 * *" # dia 1 de cada mês, 04:00 em Natal
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  arquivos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --omit=dev --ignore-scripts
+      - name: Baixar arquivos do Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/baixar-arquivos.mjs arquivos
+      - name: Enviar ao Google Drive
+        env:
+          RCLONE_CONFIG_CONTEUDO: ${{ secrets.RCLONE_CONFIG }}
+        run: |
+          set -euo pipefail
+          curl -fsSL https://rclone.org/install.sh | sudo bash
+          mkdir -p ~/.config/rclone
+          printf '%s' "$RCLONE_CONFIG_CONTEUDO" > ~/.config/rclone/rclone.conf
+          rclone copy arquivos "drive:UNIC CAR - Backup/arquivos" --transfers 4

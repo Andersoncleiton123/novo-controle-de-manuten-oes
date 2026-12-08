@@ -1077,3 +1077,21 @@ from public.faturas_cartao fc
 join public.cartoes ca on ca.id = fc.cartao_id
 join public.parcelas p on p.fatura_id = fc.id and p.status <> 'cancelada'
 group by fc.id, ca.nome, ca.instituicao, ca.uso_diretoria, fc.competencia, fc.data_vencimento, fc.data_pagamento, fc.status;
+
+-- -------------------------------------------------------------------------------------
+-- 11. ARQUIVOS (Storage): área privada, acesso só para usuários aprovados
+-- -------------------------------------------------------------------------------------
+-- Antes o bucket era público (qualquer pessoa com o link abria o arquivo).
+update storage.buckets set public = false, file_size_limit = 20971520 where id = 'attachments';
+
+create policy "anexos_leitura_aprovado" on storage.objects for select to authenticated
+  using (bucket_id = 'attachments' and public.is_aprovado());
+create policy "anexos_envio_aprovado" on storage.objects for insert to authenticated
+  with check (bucket_id = 'attachments' and public.is_aprovado());
+create policy "anexos_exclusao_admin" on storage.objects for delete to authenticated
+  using (bucket_id = 'attachments' and public.is_admin());
+
+-- A tabela de anexos não tinha permissão de inclusão: fotos enviadas subiam para o
+-- Storage mas o registro do anexo era recusado (por isso nenhum anexo aparecia).
+create policy inclusao_aprovado on public.attachments for insert to authenticated
+  with check (public.is_aprovado() and criado_por = auth.uid());

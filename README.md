@@ -1,45 +1,67 @@
-# Controle de Manutenção da Frota – Unic Car
+# UNIC CAR – Gestão Empresarial
 
-Aplicação interna para controle de manutenção da frota de caminhões betoneira da Unic Car: cadastro de veículos, medições de KM/horímetro, planos de manutenção preventiva, manutenções corretivas, ordens de manutenção, histórico e custos.
+Sistema de gestão financeira, administrativa e operacional da UNIC CAR Locações (caminhões betoneira): frota, manutenção, ocorrências, despesas, contas a pagar, cartões, fornecedores, relatórios. Funciona no computador e no celular (PWA). Roda somente em planos gratuitos.
 
 ## Stack
 
-- **Frontend:** Next.js 16 (App Router, TypeScript, Tailwind CSS)
-- **Banco de dados / backend:** Supabase (Postgres)
-- **Hospedagem:** Vercel
+- **Aplicação:** Next.js 16 em modo estático (`output: "export"`), TypeScript, Tailwind CSS
+- **Banco, login e arquivos:** Supabase (Postgres, Auth, Storage) – plano gratuito
+- **Hospedagem:** Cloudflare Pages – plano gratuito (arquivos estáticos)
+- **Rotinas:** GitHub Actions – backup semanal do banco, cópia mensal dos arquivos, prevenção de pausa
+
+Não há servidor de aplicação: as telas consultam o Supabase direto do navegador, com a sessão do usuário. **Todas as regras de acesso e de negócio ficam no banco** (RLS, triggers e funções), então valem para qualquer acesso.
 
 ## Configuração local
 
 ```bash
 npm install
-cp .env.example .env.local   # preencher com a URL e a anon key do projeto Supabase
+cp .env.example .env.local   # URL e chave anônima (publishable) do projeto Supabase
 npm run dev
 ```
-
-Variáveis de ambiente necessárias (`.env.local`, nunca commitadas):
 
 ```
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 ```
 
-## Arquitetura
+`npm run build` gera a pasta `out/` com o site completo.
 
-- `app/` — rotas (App Router). Cada módulo (`veiculos`, `planos`, `ordens`, `problemas`, `historico`, `custos`, `calendario`, `configuracoes`) tem sua própria pasta com `page.tsx` e, quando há escrita de dados, um `actions.ts` com Server Actions.
-- `components/` — componentes de UI reutilizáveis (`components/ui`) e componentes específicos por módulo.
-- `lib/types.ts` — tipos do banco de dados e da aplicação. **Importante:** os tipos de linha são declarados com `type X = {...}`, nunca `interface` — usar `interface` quebra a inferência de tipos do `insert()`/`update()` do Supabase nessa combinação de versões (ver comentário no arquivo).
-- `lib/supabase/` — cliente Supabase (client-side e server-side). V1 não tem login, então é usado o cliente padrão do `@supabase/supabase-js` com a chave anônima; RLS está habilitado com políticas abertas, prontas para serem restringidas quando a autenticação for implementada.
+## Arquitetura do código
+
+- `app/` – telas. Cada tela é uma função assíncrona que consulta o banco e devolve a interface; `lib/pagina.tsx` executa essa função no navegador e a repete quando algo é gravado (`recarregar()` / `revalidatePath()`).
+- Registros individuais usam `?id=` (ex.: `/ordens/detalhe?id=...`), porque o site é estático.
+- `app/*/actions.ts` – gravações. Rodam no navegador; o banco recusa o que o perfil não permite.
+- `lib/auth.ts` – usuário logado e perfis; `components/auth/Sessao.tsx` exige login em todas as telas.
+- `lib/types.ts` – tipos do banco. Use `type X = {...}`, nunca `interface` (quebra a inferência do supabase-js).
+
+## Perfis de acesso
+
+Administrador, Financeiro, Operacional e Diretoria. Novas contas são criadas na tela de login e só entram depois de aprovadas por um administrador, que define o perfil em **Usuários**. O quadro completo está em **Permissões** (`lib/permissions.ts`).
 
 ## Banco de dados
 
-Tabelas principais: `vehicles`, `measurements`, `maintenance_plans`, `vehicle_maintenance_plans`, `corrective_issues`, `maintenance_orders`, `maintenance_order_items`, `parts`, `suppliers`, `attachments`, `alert_settings`, `maintenance_history`.
+Migrações em `supabase/migrations/`. Testes das regras em `supabase/tests/` (rodar só em banco de teste).
 
-Views calculadas (sempre atualizadas, sem job de sincronização): `v_vehicle_plan_status` (status/alerta de cada plano por veículo), `v_alerts` (feed "Atenção" do dashboard), `v_full_history` (histórico completo: registros legados + ordens concluídas), `v_dashboard_summary` (cards do dashboard).
+Princípio central: a **despesa** é o registro único de custo (relatórios de custo somam `despesas` pela data da compra) e a **parcela** é o registro de pagamento (contas a pagar somam `parcelas`). Compras no cartão geram parcelas nas faturas dos meses seguintes; pagar a fatura apenas baixa as parcelas. Uma OS se liga a no máximo uma despesa. Conta paga não volta a pendente sem estorno do administrador, registrado na auditoria.
 
-Regra de alerta: cada plano de manutenção pode ter intervalo por KM, por horas e/ou por dias. O nível (🟢 em dia / 🟡 próxima / 🟠 atenção / 🔴 atrasada) é calculado comparando a leitura atual do veículo com o previsto em cada dimensão configurada — o que ocorrer primeiro dispara o alerta. Os limites de aviso são configuráveis em **Configurações**, não fixos no código.
+## Publicação no Cloudflare Pages
 
-## Próximas versões (não implementadas nesta V1)
+1. Cloudflare > Workers & Pages > Create > Pages > Connect to Git > este repositório.
+2. Build command: `npx next build` · Build output directory: `out`
+3. Environment variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NODE_VERSION=22`.
+4. No Supabase (Authentication > URL Configuration), cadastrar o endereço do Cloudflare como Site URL e em Redirect URLs (`https://<endereço>/auth/confirm`).
 
-V2: clientes, contratos, faturamento, documentação dos veículos (a coluna `vehicles.cliente_atual` já existe como texto livre, preparada para virar FK de um módulo de clientes).
-V3: pneus, combustível, ARLA, rastreamento.
-V4: WhatsApp, notificações automáticas, relatórios automáticos, IA.
+## Rotinas automáticas (GitHub Actions)
+
+| Rotina | Arquivo | Quando | Segredos |
+|---|---|---|---|
+| Manter banco ativo | `manter-banco-ativo.yml` | a cada 3 dias | `SUPABASE_URL`, `SUPABASE_ANON_KEY` |
+| Backup do banco | `backup-banco.yml` | segunda, 03:00 | `SUPABASE_DB_URL`, `BACKUP_SENHA`, `BACKUP_REPO`, `BACKUP_TOKEN` |
+| Backup dos arquivos | `backup-arquivos.yml` | dia 1, 04:00 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RCLONE_CONFIG` |
+
+O backup do banco é criptografado e vai para um repositório **privado**; nunca para este repositório. Para restaurar:
+
+```bash
+openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in unic-AAAA-MM-DD.dump.enc -out unic.dump -pass pass:'<BACKUP_SENHA>'
+pg_restore --no-owner --clean --if-exists -d "<conexão do banco de destino>" unic.dump
+```

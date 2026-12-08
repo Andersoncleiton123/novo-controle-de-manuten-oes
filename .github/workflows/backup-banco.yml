@@ -1,0 +1,61 @@
+# Cópia de segurança semanal do banco (o plano gratuito do Supabase não tem backup).
+# O arquivo é compactado, criptografado (AES-256) e enviado para um repositório PRIVADO.
+# Mantém as últimas 12 cópias.
+#
+# Segredos necessários (Settings > Secrets and variables > Actions):
+#   SUPABASE_DB_URL  – conexão do banco (Supabase > Project Settings > Database > Connection string, modo Session)
+#   BACKUP_SENHA     – senha de criptografia das cópias (guardar fora do GitHub)
+#   BACKUP_REPO      – repositório privado de destino, ex.: Andersoncleiton123/unic-backups
+#   BACKUP_TOKEN     – token do GitHub com permissão de escrita só nesse repositório
+name: Backup semanal do banco
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # segunda-feira, 03:00 em Natal
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Instalar cliente PostgreSQL 17
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17
+
+      - name: Gerar cópia criptografada
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_SENHA: ${{ secrets.BACKUP_SENHA }}
+        run: |
+          set -euo pipefail
+          nome="unic-$(date -u +%Y-%m-%d).dump"
+          /usr/lib/postgresql/17/bin/pg_dump "$SUPABASE_DB_URL" \
+            --format=custom --no-owner --no-privileges \
+            --schema=public --schema=auth --schema=storage \
+            --file="$nome"
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt \
+            -in "$nome" -out "$nome.enc" -pass env:BACKUP_SENHA
+          rm "$nome"
+          ls -lh "$nome.enc"
+          echo "ARQUIVO=$nome.enc" >> "$GITHUB_ENV"
+
+      - name: Enviar para o repositório privado
+        env:
+          BACKUP_REPO: ${{ secrets.BACKUP_REPO }}
+          BACKUP_TOKEN: ${{ secrets.BACKUP_TOKEN }}
+        run: |
+          set -euo pipefail
+          git clone --depth 1 "https://x-access-token:${BACKUP_TOKEN}@github.com/${BACKUP_REPO}.git" destino
+          mkdir -p destino/banco
+          mv "$ARQUIVO" destino/banco/
+          cd destino
+          # mantém só as 12 cópias mais recentes
+          ls -1 banco/*.enc | sort | head -n -12 | xargs -r git rm -q
+          git add banco
+          git -c user.name="backup-unic" -c user.email="backup@users.noreply.github.com" commit -q -m "Backup do banco $(date -u +%Y-%m-%d)"
+          git push -q
