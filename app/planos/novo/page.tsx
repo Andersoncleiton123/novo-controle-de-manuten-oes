@@ -1,10 +1,13 @@
-import { notFound } from "next/navigation";
+"use client";
+
+import { PaginaCliente } from "@/lib/pagina";
+import { notFound } from "@/lib/pagina";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { isAdmin } from "@/lib/auth";
 import { PlanForm } from "@/components/plans/PlanForm";
 import { createPlan } from "@/app/planos/actions";
 
-export default async function NovoPlanoPage() {
+async function renderNovoPlanoPage() {
   if (!(await isAdmin())) notFound();
   return (
     <div className="mx-auto max-w-2xl space-y-5">
@@ -20,4 +23,8 @@ export default async function NovoPlanoPage() {
       </Card>
     </div>
   );
+}
+
+export default function NovoPlanoPage() {
+  return <PaginaCliente render={renderNovoPlanoPage as never} />;
 }

@@ -1,4 +1,7 @@
-import { notFound } from "next/navigation";
+"use client";
+
+import { PaginaCliente } from "@/lib/pagina";
+import { notFound } from "@/lib/pagina";
 import { createClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/auth";
 import { Card, CardBody } from "@/components/ui/Card";
@@ -6,7 +9,6 @@ import { Select } from "@/components/ui/Field";
 import { EmptyState } from "@/components/ui/EmptyState";
 import type { AuditLogEntry } from "@/lib/types";
 
-export const revalidate = 0;
 
 const TABELA_LABEL: Record<string, string> = {
   vehicles: "Veículo",
@@ -40,7 +42,7 @@ function resumo(e: AuditLogEntry): string {
   return [ident, ...mudou].filter(Boolean).join(" · ");
 }
 
-export default async function AuditoriaPage({
+async function renderAuditoriaPage({
   searchParams,
 }: {
   searchParams: Promise<{ tabela?: string; usuario?: string }>;
@@ -110,4 +112,8 @@ export default async function AuditoriaPage({
       )}
     </div>
   );
+}
+
+export default function AuditoriaPage() {
+  return <PaginaCliente render={renderAuditoriaPage as never} />;
 }

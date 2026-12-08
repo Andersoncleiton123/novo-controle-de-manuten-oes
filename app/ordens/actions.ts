@@ -1,8 +1,6 @@
-"use server";
-
-import { revalidatePath } from "next/cache";
+import { revalidatePath } from "@/lib/pagina";
 import { createClient } from "@/lib/supabase/server";
-import { exigirAdmin, exigirAprovado } from "@/lib/auth";
+import { exigirAdmin, exigirPerfil } from "@/lib/auth";
 import { ehPlanoDeOleo, MSG_SEM_ITEM_OLEO, temTrocaDeOleo } from "@/lib/orders";
 import type { MaintenanceOrder, OrderStatus, OrderTipo, Prioridade } from "@/lib/types";
 
@@ -41,7 +39,7 @@ async function resolveSupplierId(
 }
 
 export async function createOrder(formData: FormData): Promise<ActionResult> {
-  const acesso = await exigirAprovado();
+  const acesso = await exigirPerfil("admin", "operacional");
   if (acesso) return { error: acesso };
 
   const supabase = await createClient();
@@ -83,7 +81,7 @@ export async function createOrder(formData: FormData): Promise<ActionResult> {
   }
 
   revalidatePath("/ordens");
-  revalidatePath(`/veiculos/${vehicleId}`);
+  revalidatePath(`/veiculos/detalhe?id=${vehicleId}`);
   revalidatePath("/");
   return { id: data!.id };
 }
@@ -92,7 +90,7 @@ export async function createOrder(formData: FormData): Promise<ActionResult> {
 const STATUS_FINAIS: OrderStatus[] = ["concluida", "cancelada"];
 
 export async function updateOrderStatus(orderId: string, formData: FormData): Promise<ActionResult> {
-  const acesso = await exigirAprovado();
+  const acesso = await exigirPerfil("admin", "operacional");
   if (acesso) return { error: acesso };
 
   const supabase = await createClient();
@@ -132,7 +130,7 @@ export async function updateOrderStatus(orderId: string, formData: FormData): Pr
 }
 
 export async function closeOrder(orderId: string, formData: FormData): Promise<ActionResult> {
-  const acesso = await exigirAprovado();
+  const acesso = await exigirPerfil("admin", "operacional");
   if (acesso) return { error: acesso };
 
   const supabase = await createClient();
@@ -217,7 +215,7 @@ export async function closeOrder(orderId: string, formData: FormData): Promise<A
 }
 
 export async function updateOrderReadings(orderId: string, formData: FormData): Promise<ActionResult> {
-  const acesso = await exigirAprovado();
+  const acesso = await exigirPerfil("admin", "operacional");
   if (acesso) return { error: acesso };
 
   const supabase = await createClient();
@@ -269,8 +267,8 @@ export async function reopenOrder(orderId: string, formData: FormData): Promise<
 
 function revalidateOrder(orderId: string, vehicleId: string) {
   revalidatePath("/ordens");
-  revalidatePath(`/ordens/${orderId}`);
-  revalidatePath(`/veiculos/${vehicleId}`);
+  revalidatePath(`/ordens/detalhe?id=${orderId}`);
+  revalidatePath(`/veiculos/detalhe?id=${vehicleId}`);
   revalidatePath("/");
 }
 
@@ -411,7 +409,7 @@ const TIPOS: OrderTipo[] = ["preventiva", "corretiva"];
 const PRIORIDADES: Prioridade[] = ["critica", "alta", "media", "baixa"];
 
 export async function updateOrderDetails(orderId: string, formData: FormData): Promise<ActionResult> {
-  const acesso = await exigirAprovado();
+  const acesso = await exigirPerfil("admin", "operacional");
   if (acesso) return { error: acesso };
 
   const supabase = await createClient();
@@ -470,7 +468,7 @@ export async function updateOrderDetails(orderId: string, formData: FormData): P
 }
 
 export async function updateOrderDescription(orderId: string, formData: FormData): Promise<ActionResult> {
-  const acesso = await exigirAprovado();
+  const acesso = await exigirPerfil("admin", "operacional");
   if (acesso) return { error: acesso };
 
   const supabase = await createClient();
@@ -484,13 +482,13 @@ export async function updateOrderDescription(orderId: string, formData: FormData
     .eq("id", orderId);
   if (error) return { error: `Não foi possível salvar a descrição: ${error.message}` };
 
-  revalidatePath(`/ordens/${orderId}`);
+  revalidatePath(`/ordens/detalhe?id=${orderId}`);
   revalidatePath("/ordens");
   return { id: orderId };
 }
 
 export async function updateOtherCosts(orderId: string, formData: FormData): Promise<ActionResult> {
-  const acesso = await exigirAprovado();
+  const acesso = await exigirPerfil("admin", "operacional");
   if (acesso) return { error: acesso };
 
   const supabase = await createClient();
@@ -499,12 +497,12 @@ export async function updateOtherCosts(orderId: string, formData: FormData): Pro
   const { error } = await supabase.from("maintenance_orders").update({ outros_custos: outrosCustos }).eq("id", orderId);
   if (error) return { error: `Não foi possível salvar: ${error.message}` };
 
-  revalidatePath(`/ordens/${orderId}`);
+  revalidatePath(`/ordens/detalhe?id=${orderId}`);
   return { id: orderId };
 }
 
 export async function addOrderItem(orderId: string, formData: FormData): Promise<ActionResult> {
-  const acesso = await exigirAprovado();
+  const acesso = await exigirPerfil("admin", "operacional");
   if (acesso) return { error: acesso };
 
   const supabase = await createClient();
@@ -524,12 +522,12 @@ export async function addOrderItem(orderId: string, formData: FormData): Promise
   const { error } = await supabase.from("maintenance_order_items").insert(payload);
   if (error) return { error: `Não foi possível adicionar o item: ${error.message}` };
 
-  revalidatePath(`/ordens/${orderId}`);
+  revalidatePath(`/ordens/detalhe?id=${orderId}`);
   return { id: orderId };
 }
 
 export async function updateOrderItem(orderId: string, itemId: string, formData: FormData): Promise<ActionResult> {
-  const acesso = await exigirAprovado();
+  const acesso = await exigirPerfil("admin", "operacional");
   if (acesso) return { error: acesso };
 
   const supabase = await createClient();
@@ -548,7 +546,7 @@ export async function updateOrderItem(orderId: string, itemId: string, formData:
   const { error } = await supabase.from("maintenance_order_items").update(payload).eq("id", itemId);
   if (error) return { error: `Não foi possível salvar o item: ${error.message}` };
 
-  revalidatePath(`/ordens/${orderId}`);
+  revalidatePath(`/ordens/detalhe?id=${orderId}`);
   return { id: orderId };
 }
 
@@ -560,6 +558,6 @@ export async function deleteOrderItem(orderId: string, itemId: string): Promise<
   const { error } = await supabase.from("maintenance_order_items").delete().eq("id", itemId);
   if (error) return { error: `Não foi possível remover o item: ${error.message}` };
 
-  revalidatePath(`/ordens/${orderId}`);
+  revalidatePath(`/ordens/detalhe?id=${orderId}`);
   return { id: orderId };
 }

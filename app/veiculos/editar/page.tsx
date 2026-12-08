@@ -1,4 +1,7 @@
-import { notFound } from "next/navigation";
+"use client";
+
+import { PaginaCliente } from "@/lib/pagina";
+import { notFound } from "@/lib/pagina";
 import { isAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
@@ -7,7 +10,7 @@ import { DeleteVehicleButton } from "@/components/vehicles/DeleteVehicleButton";
 import { deleteVehicle, updateVehicle } from "@/app/veiculos/actions";
 import type { Vehicle } from "@/lib/types";
 
-export default async function EditarVeiculoPage({ params }: { params: Promise<{ id: string }> }) {
+async function renderEditarVeiculoPage({ params }: { params: Promise<{ id: string }> }) {
   if (!(await isAdmin())) notFound();
   const { id } = await params;
   const supabase = await createClient();
@@ -52,4 +55,8 @@ export default async function EditarVeiculoPage({ params }: { params: Promise<{ 
       </Card>
     </div>
   );
+}
+
+export default function EditarVeiculoPage() {
+  return <PaginaCliente render={renderEditarVeiculoPage as never} />;
 }

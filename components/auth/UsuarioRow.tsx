@@ -1,11 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { recarregar } from "@/lib/pagina";
 import { useState, useTransition } from "react";
 import { Select } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { formatDate } from "@/lib/format";
 import type { Profile } from "@/lib/types";
+import { PERFIS } from "@/lib/auth";
 
 export function UsuarioRow({
   usuario: u,
@@ -14,7 +15,6 @@ export function UsuarioRow({
   usuario: Profile;
   action: (formData: FormData) => Promise<{ error?: string }>;
 }) {
-  const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -28,7 +28,7 @@ export function UsuarioRow({
           startTransition(async () => {
             const r = await action(fd);
             if (r?.error) return setError(r.error);
-            router.refresh();
+            recarregar();
           });
         }}
         className="flex flex-wrap items-center gap-3"
@@ -40,12 +40,19 @@ export function UsuarioRow({
           </p>
         </div>
         <Select name="perfil" defaultValue={u.perfil} className="w-40">
-          <option value="consultor">Consultor</option>
-          <option value="admin">Administrador</option>
+          {PERFIS.map((p) => (
+            <option key={p.valor} value={p.valor}>
+              {p.nome}
+            </option>
+          ))}
         </Select>
         <label className="flex items-center gap-1.5 text-sm text-gray-700">
           <input type="checkbox" name="aprovado" defaultChecked={u.aprovado} />
           Aprovado
+        </label>
+        <label className="flex items-center gap-1.5 text-sm text-gray-700">
+          <input type="checkbox" name="ativo" defaultChecked={u.ativo ?? true} />
+          Ativo
         </label>
         <Button type="submit" size="sm" disabled={pending}>
           {pending ? "…" : "Salvar"}

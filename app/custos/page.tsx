@@ -1,3 +1,6 @@
+"use client";
+
+import { PaginaCliente } from "@/lib/pagina";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
@@ -5,9 +8,8 @@ import { StatCard } from "@/components/ui/StatCard";
 import { formatCurrency } from "@/lib/format";
 import type { Vehicle } from "@/lib/types";
 
-export const revalidate = 0;
 
-export default async function CustosPage() {
+async function renderCustosPage() {
   const supabase = await createClient();
 
   const [{ data: vehicles }, { data: history }] = await Promise.all([
@@ -83,7 +85,7 @@ export default async function CustosPage() {
                   return (
                     <tr key={v.id}>
                       <td className="px-4 py-2">
-                        <Link href={`/veiculos/${v.id}`} className="font-medium text-gray-900 hover:text-brand-700">
+                        <Link href={`/veiculos/detalhe?id=${v.id}`} className="font-medium text-gray-900 hover:text-brand-700">
                           {v.numero_interno ?? v.identificador}
                         </Link>
                       </td>
@@ -103,4 +105,8 @@ export default async function CustosPage() {
       </Card>
     </div>
   );
+}
+
+export default function CustosPage() {
+  return <PaginaCliente render={renderCustosPage as never} />;
 }

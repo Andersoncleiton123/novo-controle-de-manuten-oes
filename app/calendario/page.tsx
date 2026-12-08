@@ -1,3 +1,6 @@
+"use client";
+
+import { PaginaCliente } from "@/lib/pagina";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardHeader } from "@/components/ui/Card";
@@ -18,7 +21,6 @@ import {
 } from "@/lib/calendar";
 import type { MaintenanceOrder, Vehicle, VehiclePlanStatus } from "@/lib/types";
 
-export const revalidate = 0;
 
 type CalendarEvent = {
   date: string;
@@ -52,7 +54,7 @@ async function loadEvents(): Promise<CalendarEvent[]> {
     events.push({
       date: p.proxima_data,
       title: `${p.plano_nome} — ${p.vehicle_nome ?? p.vehicle_placa}`,
-      href: `/veiculos/${p.vehicle_id}`,
+      href: `/veiculos/detalhe?id=${p.vehicle_id}`,
       colorClass: NIVEL_ALERTA_COLOR[p.nivel_alerta],
     });
   }
@@ -62,7 +64,7 @@ async function loadEvents(): Promise<CalendarEvent[]> {
     events.push({
       date,
       title: `${o.numero_os} — ${o.vehicles?.numero_interno ?? o.vehicles?.identificador ?? ""}`,
-      href: `/ordens/${o.id}`,
+      href: `/ordens/detalhe?id=${o.id}`,
       colorClass: "bg-blue-100 text-blue-800",
     });
   }
@@ -70,7 +72,7 @@ async function loadEvents(): Promise<CalendarEvent[]> {
   return events;
 }
 
-export default async function CalendarioPage({
+async function renderCalendarioPage({
   searchParams,
 }: {
   searchParams: Promise<{ view?: string; data?: string }>;
@@ -260,4 +262,8 @@ function AgendaView({
       </div>
     </Card>
   );
+}
+
+export default function CalendarioPage() {
+  return <PaginaCliente render={renderCalendarioPage as never} />;
 }

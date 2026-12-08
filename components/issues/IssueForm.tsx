@@ -1,5 +1,6 @@
 "use client";
 
+import { recarregar } from "@/lib/pagina";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { FieldGroup, Input, Select, Textarea } from "@/components/ui/Field";
@@ -35,8 +36,8 @@ export function IssueForm({
             setError(result.error);
             return;
           }
-          router.push(`/problemas/${result?.id ?? ""}`);
-          router.refresh();
+          router.push(`/problemas/detalhe?id=${result?.id ?? ""}`);
+          recarregar();
         });
       }}
       className="space-y-4"

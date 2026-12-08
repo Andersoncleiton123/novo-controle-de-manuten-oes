@@ -1,5 +1,6 @@
 "use client";
 
+import { recarregar } from "@/lib/pagina";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { FieldGroup, Input } from "@/components/ui/Field";
@@ -34,7 +35,7 @@ export function AlertSettingsForm({
             return;
           }
           setSaved(true);
-          router.refresh();
+          recarregar();
         });
       }}
       className="space-y-5"

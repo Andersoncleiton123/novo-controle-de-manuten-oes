@@ -1,8 +1,6 @@
-"use server";
-
-import { revalidatePath } from "next/cache";
+import { revalidatePath } from "@/lib/pagina";
 import { createClient } from "@/lib/supabase/server";
-import { exigirAdmin, exigirAprovado } from "@/lib/auth";
+import { exigirAdmin, exigirPerfil } from "@/lib/auth";
 import { formatPlaca, isPlacaMercosul } from "@/components/ui/PlacaMercosul";
 import type { VehicleStatus, VehicleTipo } from "@/lib/types";
 
@@ -112,7 +110,7 @@ export async function updateVehicle(vehicleId: string, formData: FormData): Prom
   }
 
   revalidatePath("/veiculos");
-  revalidatePath(`/veiculos/${vehicleId}`);
+  revalidatePath(`/veiculos/detalhe?id=${vehicleId}`);
   revalidatePath("/");
   return { id: vehicleId };
 }
@@ -135,7 +133,7 @@ export async function deleteVehicle(vehicleId: string): Promise<ActionResult> {
 }
 
 export async function createMeasurement(vehicleId: string, formData: FormData): Promise<ActionResult> {
-  const acesso = await exigirAprovado();
+  const acesso = await exigirPerfil("admin", "operacional");
   if (acesso) return { error: acesso };
   if (formData.get("correcao") === "on" && (await exigirAdmin())) {
     return { error: "Somente o administrador pode lançar correção administrativa." };
@@ -162,7 +160,7 @@ export async function createMeasurement(vehicleId: string, formData: FormData): 
     return { error: `Não foi possível registrar a leitura: ${error.message}` };
   }
 
-  revalidatePath(`/veiculos/${vehicleId}`);
+  revalidatePath(`/veiculos/detalhe?id=${vehicleId}`);
   revalidatePath("/");
   return { id: vehicleId };
 }
@@ -196,7 +194,7 @@ export async function updateMeasurement(
     .eq("vehicle_id", vehicleId);
   if (error) return { error: `Não foi possível corrigir a medição: ${error.message}` };
 
-  revalidatePath(`/veiculos/${vehicleId}`);
+  revalidatePath(`/veiculos/detalhe?id=${vehicleId}`);
   revalidatePath("/veiculos");
   revalidatePath("/");
   return { id: vehicleId };
@@ -215,7 +213,7 @@ export async function deleteMeasurement(
   const { error } = await supabase.from("measurements").delete().eq("id", measurementId).eq("vehicle_id", vehicleId);
   if (error) return { error: `Não foi possível excluir a medição: ${error.message}` };
 
-  revalidatePath(`/veiculos/${vehicleId}`);
+  revalidatePath(`/veiculos/detalhe?id=${vehicleId}`);
   revalidatePath("/veiculos");
   revalidatePath("/");
   return { id: vehicleId };

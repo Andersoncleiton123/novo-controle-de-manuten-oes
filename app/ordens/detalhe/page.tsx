@@ -1,6 +1,9 @@
+"use client";
+
+import { PaginaCliente } from "@/lib/pagina";
 import Link from "next/link";
 import { isAdmin } from "@/lib/auth";
-import { notFound } from "next/navigation";
+import { notFound } from "@/lib/pagina";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { StatCard } from "@/components/ui/StatCard";
@@ -34,11 +37,10 @@ import { formatCurrency, formatDate, formatHoras, formatKm } from "@/lib/format"
 import { ORDER_STATUS_COLOR, ORDER_STATUS_LABEL, ORDER_TIPO_LABEL, PRIORIDADE_COLOR, PRIORIDADE_LABEL } from "@/lib/labels";
 import type { MaintenanceOrder, MaintenanceOrderItem, Supplier, Vehicle } from "@/lib/types";
 
-export const revalidate = 0;
 
 type OrderWithRelations = MaintenanceOrder & { vehicles: Vehicle | null; suppliers: Supplier | null };
 
-export default async function OrdemDetailPage({ params }: { params: Promise<{ id: string }> }) {
+async function renderOrdemDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await createClient();
   const admin = await isAdmin();
@@ -103,7 +105,7 @@ export default async function OrdemDetailPage({ params }: { params: Promise<{ id
             <Badge className="bg-gray-100 text-gray-600">{ORDER_TIPO_LABEL[order.tipo]}</Badge>
           </div>
           {order.vehicles ? (
-            <Link href={`/veiculos/${order.vehicle_id}`} className="text-sm text-brand-600 hover:underline">
+            <Link href={`/veiculos/detalhe?id=${order.vehicle_id}`} className="text-sm text-brand-600 hover:underline">
               {order.vehicles.numero_interno ?? order.vehicles.nome ?? order.vehicles.identificador} (
               {order.vehicles.identificador})
             </Link>
@@ -262,4 +264,8 @@ export default async function OrdemDetailPage({ params }: { params: Promise<{ id
       </Card>
     </div>
   );
+}
+
+export default function OrdemDetailPage() {
+  return <PaginaCliente render={renderOrdemDetailPage as never} />;
 }

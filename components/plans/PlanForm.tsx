@@ -1,5 +1,6 @@
 "use client";
 
+import { recarregar } from "@/lib/pagina";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { FieldGroup, Input, Textarea } from "@/components/ui/Field";
@@ -35,8 +36,8 @@ export function PlanForm({
             setError(result.error);
             return;
           }
-          router.push(`/planos/${result?.id ?? ""}`);
-          router.refresh();
+          router.push(`/planos/detalhe?id=${result?.id ?? ""}`);
+          recarregar();
         });
       }}
       className="space-y-4"

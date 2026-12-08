@@ -1,3 +1,6 @@
+"use client";
+
+import { PaginaCliente } from "@/lib/pagina";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardHeader } from "@/components/ui/Card";
@@ -16,7 +19,6 @@ import {
 } from "@/lib/labels";
 import type { CorrectiveIssue, MaintenanceOrder, MaintenanceOrderItem, Vehicle } from "@/lib/types";
 
-export const revalidate = 0;
 
 type VehicleInfo = Pick<Vehicle, "id" | "nome" | "identificador" | "numero_interno">;
 
@@ -53,7 +55,7 @@ function rotuloVeiculo(v: VehicleInfo | undefined) {
   return `${v.numero_interno ?? v.nome ?? v.identificador} (${v.identificador})`;
 }
 
-export default async function RelatoriosPage({
+async function renderRelatoriosPage({
   searchParams,
 }: {
   searchParams: Promise<{ mes?: string; veiculo?: string }>;
@@ -133,7 +135,7 @@ export default async function RelatoriosPage({
         {lista.map((o) => (
           <li key={o.id} className="flex items-start justify-between gap-3 px-4 py-3 break-inside-avoid">
             <div className="min-w-0">
-              <Link href={`/ordens/${o.id}`} className="text-sm font-medium text-gray-900 hover:text-brand-700">
+              <Link href={`/ordens/detalhe?id=${o.id}`} className="text-sm font-medium text-gray-900 hover:text-brand-700">
                 {o.numero_os} · {rotuloVeiculo(vehicleById.get(o.vehicle_id))}
               </Link>
               <p className="text-sm text-gray-700">{o.problema_servico}</p>
@@ -201,7 +203,7 @@ export default async function RelatoriosPage({
             {issues.map((i) => (
               <li key={i.id} className="flex items-start justify-between gap-3 px-4 py-3 break-inside-avoid">
                 <div className="min-w-0">
-                  <Link href={`/problemas/${i.id}`} className="text-sm font-medium text-gray-900 hover:text-brand-700">
+                  <Link href={`/problemas/detalhe?id=${i.id}`} className="text-sm font-medium text-gray-900 hover:text-brand-700">
                     {rotuloVeiculo(vehicleById.get(i.vehicle_id))}
                   </Link>
                   <p className="text-sm text-gray-700">{i.descricao}</p>
@@ -246,4 +248,8 @@ export default async function RelatoriosPage({
       </p>
     </div>
   );
+}
+
+export default function RelatoriosPage() {
+  return <PaginaCliente render={renderRelatoriosPage as never} />;
 }

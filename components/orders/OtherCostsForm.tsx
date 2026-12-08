@@ -1,5 +1,6 @@
 "use client";
 
+import { recarregar } from "@/lib/pagina";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { Input } from "@/components/ui/Field";
@@ -24,7 +25,7 @@ export function OtherCostsForm({
         const formData = new FormData(e.currentTarget);
         startTransition(async () => {
           await action(formData);
-          router.refresh();
+          recarregar();
         });
       }}
       className="flex items-end gap-2"

@@ -1,4 +1,7 @@
-import { notFound } from "next/navigation";
+"use client";
+
+import { PaginaCliente } from "@/lib/pagina";
+import { notFound } from "@/lib/pagina";
 import { isAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
@@ -6,7 +9,7 @@ import { MeasurementForm } from "@/components/vehicles/MeasurementForm";
 import { createMeasurement } from "@/app/veiculos/actions";
 import type { Vehicle } from "@/lib/types";
 
-export default async function NovaMedicaoPage({ params }: { params: Promise<{ id: string }> }) {
+async function renderNovaMedicaoPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await createClient();
   const { data: vehicle } = await supabase
@@ -39,4 +42,8 @@ export default async function NovaMedicaoPage({ params }: { params: Promise<{ id
       </Card>
     </div>
   );
+}
+
+export default function NovaMedicaoPage() {
+  return <PaginaCliente render={renderNovaMedicaoPage as never} />;
 }

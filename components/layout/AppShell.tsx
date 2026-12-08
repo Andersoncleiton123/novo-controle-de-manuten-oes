@@ -23,9 +23,9 @@ import {
 } from "lucide-react";
 import { NAV_ITEMS } from "@/lib/nav";
 import { cn } from "@/lib/cn";
-import { sair } from "@/app/login/actions";
+import { nomePerfil, sair, type Perfil } from "@/lib/auth";
 
-export type UsuarioShell = { email: string; nome: string | null; isAdmin: boolean; acessoLivre?: boolean };
+export type UsuarioShell = { email: string; nome: string | null; perfil: Perfil; isAdmin: boolean };
 
 const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   LayoutDashboard,
@@ -96,28 +96,20 @@ function NavLinksBase({ onNavigate, search, isAdmin }: NavProps & { search: URLS
 }
 
 function UsuarioBox({ usuario }: { usuario: UsuarioShell }) {
-  if (usuario.acessoLivre) {
-    return (
-      <div className="border-t border-gray-100 px-4 py-3">
-        <p className="text-xs text-gray-500">Acesso livre — login desativado</p>
-      </div>
-    );
-  }
   return (
     <div className="border-t border-gray-100 px-4 py-3">
       <p className="truncate text-sm font-medium text-gray-900">{usuario.nome ?? usuario.email}</p>
       <p className="truncate text-xs text-gray-500">
-        {usuario.email} · {usuario.isAdmin ? "Administrador" : "Consultor"}
+        {usuario.email} · {nomePerfil(usuario.perfil)}
       </p>
-      <form action={sair} className="mt-2">
-        <button
-          type="submit"
-          className="flex items-center gap-2 rounded-lg px-2 py-1 text-xs font-medium text-gray-600 hover:bg-gray-100"
-        >
-          <LogOut className="h-3.5 w-3.5" />
-          Sair
-        </button>
-      </form>
+      <button
+        type="button"
+        onClick={sair}
+        className="mt-2 flex items-center gap-2 rounded-lg px-2 py-1 text-xs font-medium text-gray-600 hover:bg-gray-100"
+      >
+        <LogOut className="h-3.5 w-3.5" />
+        Sair
+      </button>
     </div>
   );
 }
@@ -131,10 +123,10 @@ export function AppShell({ children, usuario }: { children: React.ReactNode; usu
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 print:!hidden flex-col border-r border-gray-200 bg-white lg:flex">
         <div className="flex items-center gap-2 border-b border-gray-100 px-4 py-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icons/icon-192.png" alt="Unic Service" className="h-9 w-9 rounded-lg" />
+          <img src="/icons/icon-192.png" alt="UNIC CAR" className="h-9 w-9 rounded-lg" />
           <div>
-            <p className="text-sm font-semibold text-gray-900">Unic Service</p>
-            <p className="text-xs text-gray-500">Controle de Manutenção</p>
+            <p className="text-sm font-semibold text-gray-900">UNIC CAR</p>
+            <p className="text-xs text-gray-500">Gestão Empresarial</p>
           </div>
         </div>
         <NavLinks isAdmin={usuario.isAdmin} />
@@ -145,8 +137,8 @@ export function AppShell({ children, usuario }: { children: React.ReactNode; usu
       <header className="sticky top-0 z-20 print:hidden flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3 lg:hidden">
         <div className="flex items-center gap-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icons/icon-192.png" alt="Unic Service" className="h-8 w-8 rounded-lg" />
-          <p className="text-sm font-semibold text-gray-900">Unic Service</p>
+          <img src="/icons/icon-192.png" alt="UNIC CAR" className="h-8 w-8 rounded-lg" />
+          <p className="text-sm font-semibold text-gray-900">UNIC CAR</p>
         </div>
         <button
           aria-label="Abrir menu"

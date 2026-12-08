@@ -1,6 +1,9 @@
+"use client";
+
+import { PaginaCliente } from "@/lib/pagina";
 import { NovaSenhaForm } from "@/components/auth/NovaSenhaForm";
 
-export default function NovaSenhaPage() {
+async function renderNovaSenhaPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
       <div className="w-full max-w-sm space-y-4">
@@ -9,4 +12,8 @@ export default function NovaSenhaPage() {
       </div>
     </div>
   );
+}
+
+export default function NovaSenhaPage() {
+  return <PaginaCliente render={renderNovaSenhaPage as never} />;
 }

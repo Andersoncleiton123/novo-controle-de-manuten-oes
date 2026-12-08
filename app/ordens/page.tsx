@@ -1,3 +1,6 @@
+"use client";
+
+import { PaginaCliente } from "@/lib/pagina";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/Card";
@@ -17,11 +20,10 @@ import {
 } from "@/lib/labels";
 import type { MaintenanceOrder, OrderStatus, OrderTipo, Vehicle, VehicleTipo } from "@/lib/types";
 
-export const revalidate = 0;
 
 type OrderWithVehicle = MaintenanceOrder & { vehicles: Pick<Vehicle, "nome" | "identificador" | "numero_interno"> | null };
 
-export default async function OrdensPage({
+async function renderOrdensPage({
   searchParams,
 }: {
   searchParams: Promise<{ status?: string; tipo?: string; categoria?: string; placa?: string }>;
@@ -128,7 +130,7 @@ export default async function OrdensPage({
           <ul className="divide-y divide-gray-100">
             {orders.map((o) => (
               <li key={o.id}>
-                <Link href={`/ordens/${o.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-gray-50">
+                <Link href={`/ordens/detalhe?id=${o.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-gray-50">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-gray-900">
                       {o.numero_os} · {o.vehicles?.numero_interno ?? o.vehicles?.nome}{" "}
@@ -151,4 +153,8 @@ export default async function OrdensPage({
       )}
     </div>
   );
+}
+
+export default function OrdensPage() {
+  return <PaginaCliente render={renderOrdensPage as never} />;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { recarregar } from "@/lib/pagina";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { FieldGroup, Input } from "@/components/ui/Field";
@@ -64,7 +65,7 @@ export function LoginForm() {
                 const { error } = await supabase.auth.signInWithPassword({ email, password: senha });
                 if (error) return setError(traduz(error.message));
                 router.replace("/");
-                router.refresh();
+                recarregar();
               } else if (modo === "criar") {
                 if (senha.length < 8 || !/[0-9]/.test(senha) || !/[^A-Za-z0-9]/.test(senha)) {
                   return setError("A senha precisa ter no mínimo 8 caracteres, com números e caractere especial.");
@@ -133,7 +134,7 @@ export function LoginForm() {
           ) : null}
           {modo === "criar" ? (
             <p className="text-xs text-gray-500">
-              Novas contas entram como consultor e só acessam o sistema depois de aprovadas pelo administrador.
+              Novas contas só acessam o sistema depois de aprovadas pelo administrador, que define o perfil de acesso.
             </p>
           ) : null}
         </form>

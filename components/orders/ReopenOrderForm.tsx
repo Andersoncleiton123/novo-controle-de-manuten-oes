@@ -1,5 +1,6 @@
 "use client";
 
+import { recarregar } from "@/lib/pagina";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
@@ -25,7 +26,7 @@ export function ReopenOrderForm({ action }: { action: (formData: FormData) => Pr
           startTransition(async () => {
             const result = await action(new FormData());
             if (result?.error) return setError(result.error);
-            router.refresh();
+            recarregar();
           });
         }}
       >

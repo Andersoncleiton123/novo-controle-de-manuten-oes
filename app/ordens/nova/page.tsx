@@ -1,10 +1,13 @@
+"use client";
+
+import { PaginaCliente } from "@/lib/pagina";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { OrderForm } from "@/components/orders/OrderForm";
 import { createOrder } from "@/app/ordens/actions";
 import type { CorrectiveIssue, Vehicle, VehicleTipo } from "@/lib/types";
 
-export default async function NovaOrdemPage({
+async function renderNovaOrdemPage({
   searchParams,
 }: {
   searchParams: Promise<{ veiculo?: string; problema?: string; plano?: string; categoria?: string }>;
@@ -59,4 +62,8 @@ export default async function NovaOrdemPage({
       </Card>
     </div>
   );
+}
+
+export default function NovaOrdemPage() {
+  return <PaginaCliente render={renderNovaOrdemPage as never} />;
 }

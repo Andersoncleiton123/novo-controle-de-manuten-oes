@@ -1,5 +1,8 @@
+"use client";
+
+import { PaginaCliente } from "@/lib/pagina";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound } from "@/lib/pagina";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
@@ -10,7 +13,6 @@ import { formatDate, formatHoras, formatKm } from "@/lib/format";
 import { CORRECTIVE_STATUS_LABEL, PRIORIDADE_COLOR, PRIORIDADE_LABEL } from "@/lib/labels";
 import type { Attachment, CorrectiveIssue, Vehicle } from "@/lib/types";
 
-export const revalidate = 0;
 
 type IssueWithVehicle = CorrectiveIssue & { vehicles: Vehicle | null };
 
@@ -20,7 +22,7 @@ const ATTACHMENT_TYPE_LABEL: Record<string, string> = {
   orcamento: "Orçamento",
 };
 
-export default async function ProblemaDetailPage({ params }: { params: Promise<{ id: string }> }) {
+async function renderProblemaDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await createClient();
 
@@ -57,7 +59,7 @@ export default async function ProblemaDetailPage({ params }: { params: Promise<{
             <Badge className="bg-gray-100 text-gray-600">{CORRECTIVE_STATUS_LABEL[issue.status]}</Badge>
           </div>
           {issue.vehicles ? (
-            <Link href={`/veiculos/${issue.vehicle_id}`} className="text-sm text-brand-600 hover:underline">
+            <Link href={`/veiculos/detalhe?id=${issue.vehicle_id}`} className="text-sm text-brand-600 hover:underline">
               {issue.vehicles.numero_interno ?? issue.vehicles.identificador} — {issue.vehicles.nome ?? issue.vehicles.identificador}
             </Link>
           ) : null}
@@ -117,4 +119,8 @@ export default async function ProblemaDetailPage({ params }: { params: Promise<{
       </Card>
     </div>
   );
+}
+
+export default function ProblemaDetailPage() {
+  return <PaginaCliente render={renderProblemaDetailPage as never} />;
 }

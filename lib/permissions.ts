@@ -1,23 +1,25 @@
-// Tabela de permissões por perfil. É a referência exibida em /permissoes; a aplicação
-// real das regras fica no banco (RLS e travas) e nas server actions.
-export const PERMISSOES: { grupo: string; funcionalidade: string; admin: boolean; consultor: boolean }[] = [
-  { grupo: "Consulta", funcionalidade: "Ver Dashboard, veículos, planos, OS, problemas, histórico, custos e calendário", admin: true, consultor: true },
-  { grupo: "Medições", funcionalidade: "Lançar medição de KM e horímetro", admin: true, consultor: true },
-  { grupo: "Medições", funcionalidade: "Lançar correção administrativa (valor menor que o anterior)", admin: true, consultor: false },
-  { grupo: "Medições", funcionalidade: "Corrigir ou excluir medição passada", admin: true, consultor: false },
-  { grupo: "Problemas", funcionalidade: "Registrar problema e alterar status", admin: true, consultor: true },
-  { grupo: "Ordens de serviço", funcionalidade: "Abrir OS", admin: true, consultor: true },
-  { grupo: "Ordens de serviço", funcionalidade: "Lançar e editar peças, serviços e outros custos", admin: true, consultor: true },
-  { grupo: "Ordens de serviço", funcionalidade: "Editar descrição, KM e horímetro de OS aberta", admin: true, consultor: true },
-  { grupo: "Ordens de serviço", funcionalidade: "Mudar status e fechar OS", admin: true, consultor: true },
-  { grupo: "Ordens de serviço", funcionalidade: "Excluir item lançado na OS", admin: true, consultor: false },
-  { grupo: "Ordens de serviço", funcionalidade: "Cancelar OS", admin: true, consultor: false },
-  { grupo: "Ordens de serviço", funcionalidade: "Reabrir OS concluída ou cancelada", admin: true, consultor: false },
-  { grupo: "Veículos", funcionalidade: "Cadastrar veículo", admin: true, consultor: false },
-  { grupo: "Veículos", funcionalidade: "Alterar cadastro de veículo", admin: true, consultor: false },
-  { grupo: "Veículos", funcionalidade: "Excluir veículo", admin: true, consultor: false },
-  { grupo: "Planos", funcionalidade: "Criar e editar plano preventivo; ligar e desligar plano de veículo", admin: true, consultor: false },
-  { grupo: "Configurações", funcionalidade: "Alterar limites de alerta", admin: true, consultor: false },
-  { grupo: "Administração", funcionalidade: "Aprovar usuários e definir perfil", admin: true, consultor: false },
-  { grupo: "Administração", funcionalidade: "Ver registro de auditoria", admin: true, consultor: false },
+// Tabela de permissões por perfil exibida em /permissoes. A aplicação real das regras fica
+// no banco (RLS e triggers); esta tabela é a referência para os usuários.
+export type Acesso = "editar" | "consultar" | "não" | string;
+
+export const PERMISSOES: {
+  grupo: string;
+  funcionalidade: string;
+  admin: Acesso;
+  financeiro: Acesso;
+  operacional: Acesso;
+  diretoria: Acesso;
+}[] = [
+  { grupo: "Painel", funcionalidade: "Dashboard", admin: "completo", financeiro: "financeiro", operacional: "frota e ocorrências", diretoria: "completo" },
+  { grupo: "Frota", funcionalidade: "Cadastro e histórico dos caminhões", admin: "editar", financeiro: "consultar", operacional: "medições e status", diretoria: "consultar" },
+  { grupo: "Frota", funcionalidade: "Cadastrar, alterar ou excluir caminhão", admin: "editar", financeiro: "não", operacional: "não", diretoria: "não" },
+  { grupo: "Fornecedores", funcionalidade: "Cadastro de fornecedores", admin: "editar", financeiro: "editar", operacional: "editar", diretoria: "consultar" },
+  { grupo: "Manutenção", funcionalidade: "Ordens de serviço, planos preventivos e problemas", admin: "editar", financeiro: "consultar", operacional: "editar", diretoria: "consultar" },
+  { grupo: "Manutenção", funcionalidade: "Cancelar ou reabrir OS, excluir item lançado", admin: "editar", financeiro: "não", operacional: "não", diretoria: "não" },
+  { grupo: "Financeiro", funcionalidade: "Lançamento de despesas", admin: "editar", financeiro: "editar", operacional: "só manutenção", diretoria: "consultar" },
+  { grupo: "Financeiro", funcionalidade: "Despesas administrativas", admin: "editar", financeiro: "editar", operacional: "não", diretoria: "consultar" },
+  { grupo: "Financeiro", funcionalidade: "Despesas da diretoria e cartões da diretoria", admin: "editar", financeiro: "não", operacional: "não", diretoria: "editar" },
+  { grupo: "Financeiro", funcionalidade: "Contas a pagar e baixa de pagamento", admin: "editar", financeiro: "editar", operacional: "não", diretoria: "só diretoria" },
+  { grupo: "Financeiro", funcionalidade: "Estornar pagamento ou excluir despesa", admin: "sim", financeiro: "não", operacional: "não", diretoria: "não" },
+  { grupo: "Administração", funcionalidade: "Usuários, configurações e auditoria", admin: "editar", financeiro: "não", operacional: "não", diretoria: "não" },
 ];

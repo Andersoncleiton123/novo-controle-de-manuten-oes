@@ -1,6 +1,4 @@
-"use server";
-
-import { revalidatePath } from "next/cache";
+import { revalidatePath } from "@/lib/pagina";
 import { createClient } from "@/lib/supabase/server";
 import { exigirAdmin } from "@/lib/auth";
 
@@ -64,7 +62,7 @@ export async function updatePlan(planId: string, formData: FormData): Promise<Ac
   if (error) return { error: `Não foi possível salvar o plano: ${error.message}` };
 
   revalidatePath("/planos");
-  revalidatePath(`/planos/${planId}`);
+  revalidatePath(`/planos/detalhe?id=${planId}`);
   return { id: planId };
 }
 
@@ -91,7 +89,7 @@ export async function linkPlanToVehicle(planId: string, formData: FormData): Pro
 
   if (error) return { error: `Não foi possível vincular o plano: ${error.message}` };
 
-  revalidatePath(`/planos/${planId}`);
+  revalidatePath(`/planos/detalhe?id=${planId}`);
   revalidatePath("/veiculos");
   revalidatePath("/");
   return { id: planId };
@@ -110,7 +108,7 @@ export async function unlinkVehiclePlan(planId: string, vehiclePlanId: string): 
 
   if (error) return { error: `Não foi possível remover o vínculo: ${error.message}` };
 
-  revalidatePath(`/planos/${planId}`);
+  revalidatePath(`/planos/detalhe?id=${planId}`);
   revalidatePath("/veiculos");
   revalidatePath("/");
   return { id: planId };

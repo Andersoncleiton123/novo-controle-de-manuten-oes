@@ -1,3 +1,6 @@
+"use client";
+
+import { PaginaCliente } from "@/lib/pagina";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { StatCard } from "@/components/ui/StatCard";
@@ -27,14 +30,13 @@ import {
   FileText,
 } from "lucide-react";
 
-export const revalidate = 0;
 
 const NIVEL_ORDER: Record<string, number> = { atrasada: 0, atencao: 1, proxima: 2, sem_baseline: 3, em_dia: 4 };
 
 // A contagem regressiva das trocas depende da medição semanal de KM/horímetro.
 const DIAS_SEM_MEDICAO = 7;
 
-export default async function DashboardPage() {
+async function renderDashboardPage() {
   const supabase = await createClient();
 
   const [{ data: summary }, { data: alerts }, { data: planStatus }, { data: fleetVehicles }] = await Promise.all([
@@ -170,7 +172,7 @@ export default async function DashboardPage() {
             <ul className="divide-y divide-gray-100">
               {medicoesFrota.map((v) => (
                 <li key={v.id} className="flex items-center justify-between gap-3 px-4 py-3">
-                  <Link href={`/veiculos/${v.id}`} className="flex min-w-0 items-center gap-3 hover:text-brand-700">
+                  <Link href={`/veiculos/detalhe?id=${v.id}`} className="flex min-w-0 items-center gap-3 hover:text-brand-700">
                     <PlacaMercosul placa={v.identificador} />
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-gray-900">{v.nome ?? v.identificador}</p>
@@ -184,7 +186,7 @@ export default async function DashboardPage() {
                   <div className="flex shrink-0 items-center gap-2">
                     {v.pendente ? null : <Badge className="bg-green-100 text-green-700">Em dia</Badge>}
                     <Link
-                      href={`/veiculos/${v.id}/medicao`}
+                      href={`/veiculos/medicao?id=${v.id}`}
                       className={
                         v.pendente
                           ? "rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-800 hover:bg-amber-100"
@@ -215,7 +217,7 @@ export default async function DashboardPage() {
                   <li key={i} className="flex items-center justify-between gap-3 px-4 py-3">
                     <div className="min-w-0">
                       <Link
-                        href={`/veiculos/${a.vehicle_id}`}
+                        href={`/veiculos/detalhe?id=${a.vehicle_id}`}
                         className="block truncate text-sm font-medium text-gray-900 hover:text-brand-700"
                       >
                         {NIVEL_ALERTA_ICON[a.nivel]} {a.vehicle_nome ?? a.vehicle_placa}
@@ -251,7 +253,7 @@ export default async function DashboardPage() {
                   <li key={p.vehicle_plan_id} className="px-4 py-3">
                     <div className="flex items-center justify-between gap-3">
                       <Link
-                        href={`/veiculos/${p.vehicle_id}`}
+                        href={`/veiculos/detalhe?id=${p.vehicle_id}`}
                         className="flex min-w-0 items-center gap-2 text-sm font-medium text-gray-900 hover:text-brand-700"
                       >
                         <PlacaMercosul placa={p.vehicle_placa} />
@@ -289,7 +291,7 @@ export default async function DashboardPage() {
             <ul className="divide-y divide-gray-100">
               {fleetVehicles.map((v) => (
                 <li key={v.id} className="flex items-center justify-between gap-3 px-4 py-3">
-                  <Link href={`/veiculos/${v.id}`} className="flex min-w-0 items-center gap-3 hover:text-brand-700">
+                  <Link href={`/veiculos/detalhe?id=${v.id}`} className="flex min-w-0 items-center gap-3 hover:text-brand-700">
                     <PlacaMercosul placa={v.identificador} />
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-gray-900">{v.numero_interno ?? v.nome}</p>
@@ -308,4 +310,8 @@ export default async function DashboardPage() {
       </Card>
     </div>
   );
+}
+
+export default function DashboardPage() {
+  return <PaginaCliente render={renderDashboardPage as never} />;
 }

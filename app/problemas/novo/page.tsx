@@ -1,10 +1,13 @@
+"use client";
+
+import { PaginaCliente } from "@/lib/pagina";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { IssueForm } from "@/components/issues/IssueForm";
 import { createIssue } from "@/app/problemas/actions";
 import type { Vehicle } from "@/lib/types";
 
-export default async function NovoProblemaPage({
+async function renderNovoProblemaPage({
   searchParams,
 }: {
   searchParams: Promise<{ veiculo?: string }>;
@@ -32,4 +35,8 @@ export default async function NovoProblemaPage({
       </Card>
     </div>
   );
+}
+
+export default function NovoProblemaPage() {
+  return <PaginaCliente render={renderNovoProblemaPage as never} />;
 }

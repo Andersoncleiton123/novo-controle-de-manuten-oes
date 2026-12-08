@@ -1,5 +1,6 @@
 "use client";
 
+import { recarregar } from "@/lib/pagina";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { FieldGroup, Input, Select } from "@/components/ui/Field";
@@ -33,7 +34,7 @@ export function LinkVehicleForm({
             return;
           }
           (e.target as HTMLFormElement).reset();
-          router.refresh();
+          recarregar();
         });
       }}
       className="space-y-3 rounded-lg border border-gray-200 bg-gray-50 p-3"

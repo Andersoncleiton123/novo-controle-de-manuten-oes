@@ -1,5 +1,6 @@
 "use client";
 
+import { recarregar } from "@/lib/pagina";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { Button } from "@/components/ui/Button";
@@ -23,7 +24,7 @@ export function StatusButton({
       onClick={() => {
         startTransition(async () => {
           await action();
-          router.refresh();
+          recarregar();
         });
       }}
     >

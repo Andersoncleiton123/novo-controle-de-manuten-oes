@@ -1,6 +1,9 @@
+"use client";
+
+import { PaginaCliente } from "@/lib/pagina";
 import Link from "next/link";
 import { isAdmin } from "@/lib/auth";
-import { notFound } from "next/navigation";
+import { notFound } from "@/lib/pagina";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
@@ -33,11 +36,10 @@ import type {
   VehiclePlanStatus,
 } from "@/lib/types";
 
-export const revalidate = 0;
 
 const NIVEL_ORDER: Record<string, number> = { atrasada: 0, atencao: 1, proxima: 2, sem_baseline: 3, em_dia: 4 };
 
-export default async function VehicleDetailPage({ params }: { params: Promise<{ id: string }> }) {
+async function renderVehicleDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await createClient();
   const admin = await isAdmin();
@@ -137,7 +139,7 @@ export default async function VehicleDetailPage({ params }: { params: Promise<{ 
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <LinkButton href={`/veiculos/${caminhao?.id ?? id}/medicao`} variant="secondary" size="sm">
+          <LinkButton href={`/veiculos/medicao?id=${caminhao?.id ?? id}`} variant="secondary" size="sm">
             {caminhao ? "Atualizar KM / horímetro do caminhão" : "Atualizar KM / horímetro"}
           </LinkButton>
           <LinkButton href={`/problemas/novo?veiculo=${id}`} variant="secondary" size="sm">
@@ -147,7 +149,7 @@ export default async function VehicleDetailPage({ params }: { params: Promise<{ 
             Abrir ordem de manutenção
           </LinkButton>
           {admin ? (
-            <LinkButton href={`/veiculos/${id}/editar`} variant="ghost" size="sm">
+            <LinkButton href={`/veiculos/editar?id=${id}`} variant="ghost" size="sm">
               Editar
             </LinkButton>
           ) : null}
@@ -156,7 +158,7 @@ export default async function VehicleDetailPage({ params }: { params: Promise<{ 
 
       {vinculado ? (
         <Link
-          href={`/veiculos/${vinculado.id}`}
+          href={`/veiculos/detalhe?id=${vinculado.id}`}
           className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
         >
           {vehicle.tipo === "betoneira" ? (
@@ -269,7 +271,7 @@ export default async function VehicleDetailPage({ params }: { params: Promise<{ 
               <ul className="divide-y divide-gray-100">
                 {openOrders.map((o) => (
                   <li key={o.id}>
-                    <Link href={`/ordens/${o.id}`} className="flex items-center justify-between gap-2 px-4 py-3 hover:bg-gray-50">
+                    <Link href={`/ordens/detalhe?id=${o.id}`} className="flex items-center justify-between gap-2 px-4 py-3 hover:bg-gray-50">
                       <div>
                         <p className="text-sm font-medium text-gray-900">
                           {o.numero_os} · {o.problema_servico}
@@ -363,4 +365,8 @@ export default async function VehicleDetailPage({ params }: { params: Promise<{ 
       </Card>
     </div>
   );
+}
+
+export default function VehicleDetailPage() {
+  return <PaginaCliente render={renderVehicleDetailPage as never} />;
 }
