@@ -2,25 +2,18 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { formatCurrency, formatDate } from "@/lib/format";
-import type { PlanilhaEnvio, PlanilhaVencimento } from "@/lib/types";
+import type { PlanilhaEnvio, PlanilhaLinhaView, PlanilhaVencimento } from "@/lib/types";
+import { ehEntrada, envioCompletoAtual, hojeNatal, somaDias } from "@/lib/planilha-dados";
 
-// Data de hoje em Natal (o servidor roda em UTC).
-function hojeNatal(): string {
-  return new Date().toLocaleDateString("en-CA", { timeZone: "America/Fortaleza" });
-}
-
-function somaDias(iso: string, dias: number): string {
-  const d = new Date(`${iso}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + dias);
-  return d.toISOString().slice(0, 10);
-}
 
 function Linha({ v }: { v: PlanilhaVencimento }) {
-  const detalhe = [v.descricao, v.placa, v.nf ? `NF ${v.nf}` : null, v.forma_pagamento, v.parcela ? `parcela ${v.parcela}` : null]
+  const nf = v.nf ? (/^\d/.test(v.nf) ? `NF ${v.nf}` : v.nf) : null;
+  const detalhe = [v.descricao, v.placa, nf, v.forma_pagamento, v.parcela ? `parcela ${v.parcela}` : null]
     .filter(Boolean)
     .join(" · ");
-  return (
-    <li className="flex items-start justify-between gap-3 py-2">
+  const editavel = v.id.startsWith("l-") || v.id.startsWith("a-");
+  const conteudo = (
+    <>
       <div className="min-w-0">
         <p className="truncate text-sm font-medium text-gray-900">{v.fornecedor ?? "Sem fornecedor"}</p>
         {detalhe ? <p className="truncate text-xs text-gray-500">{detalhe}</p> : null}
@@ -30,6 +23,17 @@ function Linha({ v }: { v: PlanilhaVencimento }) {
         <p className="text-sm font-semibold text-gray-900">{v.valor !== null ? formatCurrency(v.valor) : "—"}</p>
         <p className="text-xs text-gray-500">{formatDate(v.vencimento)}</p>
       </div>
+    </>
+  );
+  return (
+    <li>
+      {editavel ? (
+        <Link href={`/despesas/${v.id}`} className="-mx-2 flex items-start justify-between gap-3 rounded px-2 py-2 hover:bg-gray-50">
+          {conteudo}
+        </Link>
+      ) : (
+        <div className="flex items-start justify-between gap-3 py-2">{conteudo}</div>
+      )}
     </li>
   );
 }
@@ -74,12 +78,18 @@ function Grupo({
 // compacto: só vencidos e hoje (para o Dashboard).
 export async function VencimentosPlanilha({ compacto = false }: { compacto?: boolean }) {
   const supabase = await createClient();
-  const { data: envio } = await supabase
-    .from("planilha_envios")
-    .select("*")
-    .order("recebido_em", { ascending: false })
-    .limit(1)
-    .maybeSingle<PlanilhaEnvio>();
+  // Com a planilha completa no sistema, usa ela (com as alterações feitas aqui); senão, o envio só de vencimentos.
+  const completo = await envioCompletoAtual();
+  const { data: envioVencimentos } = completo
+    ? { data: null }
+    : await supabase
+        .from("planilha_envios")
+        .select("*")
+        .eq("tipo", "vencimentos")
+        .order("recebido_em", { ascending: false })
+        .limit(1)
+        .maybeSingle<PlanilhaEnvio>();
+  const envio = completo ?? envioVencimentos;
 
   if (!envio) {
     if (compacto) return null;
@@ -93,22 +103,58 @@ export async function VencimentosPlanilha({ compacto = false }: { compacto?: boo
     );
   }
 
-  // A planilha traz todo o histórico em aberto; a consulta vem em blocos de 1.000 linhas (limite do banco).
+  // A consulta vem em blocos de 1.000 linhas (limite do banco).
   const hoje = hojeNatal();
   const limite = somaDias(hoje, 7);
   const itens: PlanilhaVencimento[] = [];
-  for (let de = 0; de < 20000; de += 1000) {
-    const { data } = await supabase
-      .from("planilha_vencimentos")
-      .select("*")
-      .eq("envio_id", envio.id)
-      .lte("vencimento", limite)
-      .order("vencimento")
-      .order("id")
-      .range(de, de + 999)
-      .returns<PlanilhaVencimento[]>();
-    itens.push(...(data ?? []));
-    if (!data || data.length < 1000) break;
+  for (let de = 0; de < 50000; de += 1000) {
+    let lote: PlanilhaVencimento[] = [];
+    if (completo) {
+      const { data } = await supabase
+        .from("v_planilha")
+        .select("*")
+        .eq("pago", false)
+        .lte("vencimento", limite)
+        .order("vencimento")
+        .order("id")
+        .range(de, de + 999)
+        .returns<PlanilhaLinhaView[]>();
+      lote = (data ?? [])
+        .filter((l) => !ehEntrada(l))
+        .map((l) => ({
+          id: l.id,
+          envio_id: envio.id,
+          vencimento: l.vencimento!,
+          fornecedor: l.fornecedor,
+          descricao: l.servico,
+          placa: l.centro,
+          nf: l.nf,
+          forma_pagamento: l.cond_pgto,
+          parcela: l.parcela,
+          valor: l.valor_parcela,
+          observacao: null,
+        }));
+      if (!data || data.length < 1000) {
+        itens.push(...lote);
+        break;
+      }
+    } else {
+      const { data } = await supabase
+        .from("planilha_vencimentos")
+        .select("*")
+        .eq("envio_id", envio.id)
+        .lte("vencimento", limite)
+        .order("vencimento")
+        .order("id")
+        .range(de, de + 999)
+        .returns<PlanilhaVencimento[]>();
+      lote = data ?? [];
+      if (!data || data.length < 1000) {
+        itens.push(...lote);
+        break;
+      }
+    }
+    itens.push(...lote);
   }
 
   const vencidos = itens.filter((v) => v.vencimento < hoje).reverse();
