@@ -33,9 +33,23 @@ function Linha({ v }: { v: PlanilhaVencimento }) {
   );
 }
 
-function Grupo({ titulo, itens, tom }: { titulo: string; itens: PlanilhaVencimento[]; tom: string }) {
-  if (!itens.length) return null;
+function Grupo({
+  titulo,
+  itens,
+  tom,
+  limite,
+  rodape,
+}: {
+  titulo: string;
+  itens: PlanilhaVencimento[];
+  tom: string;
+  limite?: number;
+  rodape?: string | null;
+}) {
+  if (!itens.length && !rodape) return null;
   const total = itens.reduce((a, v) => a + (v.valor ?? 0), 0);
+  const visiveis = limite ? itens.slice(0, limite) : itens;
+  const ocultos = itens.length - visiveis.length;
   return (
     <div>
       <div className="flex items-baseline justify-between">
@@ -45,10 +59,12 @@ function Grupo({ titulo, itens, tom }: { titulo: string; itens: PlanilhaVencimen
         <span className={`text-xs font-semibold ${tom}`}>{formatCurrency(total)}</span>
       </div>
       <ul className="divide-y divide-gray-100">
-        {itens.map((v) => (
+        {visiveis.map((v) => (
           <Linha key={v.id} v={v} />
         ))}
       </ul>
+      {ocultos > 0 ? <p className="pt-1 text-xs text-gray-500">E mais {ocultos} neste período.</p> : null}
+      {rodape ? <p className="pt-1 text-xs text-gray-500">{rodape}</p> : null}
     </div>
   );
 }
@@ -76,17 +92,34 @@ export async function VencimentosPlanilha({ compacto = false }: { compacto?: boo
     );
   }
 
-  const { data } = await supabase
-    .from("planilha_vencimentos")
-    .select("*")
-    .eq("envio_id", envio.id)
-    .order("vencimento")
-    .returns<PlanilhaVencimento[]>();
-  const itens = data ?? [];
-
+  // A planilha traz todo o histórico em aberto. Na tela: vencidos dos últimos 30 dias, hoje e
+  // próximos 7 dias. Os vencidos mais antigos aparecem só como contagem.
   const hoje = hojeNatal();
   const limite = somaDias(hoje, 7);
-  const vencidos = itens.filter((v) => v.vencimento < hoje);
+  const corte = somaDias(hoje, -30);
+  const [{ data }, { count: antigos }] = await Promise.all([
+    supabase
+      .from("planilha_vencimentos")
+      .select("*")
+      .eq("envio_id", envio.id)
+      .gte("vencimento", corte)
+      .lte("vencimento", limite)
+      .order("vencimento")
+      .limit(1000)
+      .returns<PlanilhaVencimento[]>(),
+    supabase
+      .from("planilha_vencimentos")
+      .select("id", { count: "exact", head: true })
+      .eq("envio_id", envio.id)
+      .lt("vencimento", corte),
+  ]);
+  const itens = data ?? [];
+  const qtdAntigos = antigos ?? 0;
+  const rodapeAntigos = qtdAntigos
+    ? `Há também ${qtdAntigos} ${qtdAntigos === 1 ? "item vencido" : "itens vencidos"} há mais de 30 dias sem "SIM" na coluna de pago da planilha.`
+    : null;
+
+  const vencidos = itens.filter((v) => v.vencimento < hoje).reverse();
   const deHoje = itens.filter((v) => v.vencimento === hoje);
   const proximos = itens.filter((v) => v.vencimento > hoje && v.vencimento <= limite);
 
@@ -100,7 +133,7 @@ export async function VencimentosPlanilha({ compacto = false }: { compacto?: boo
     </span>
   );
 
-  if (compacto && !vencidos.length && !deHoje.length && recebidoHoje) {
+  if (compacto && !vencidos.length && !deHoje.length && recebidoHoje && !qtdAntigos) {
     return (
       <Card>
         <CardHeader title="Contas da planilha" subtitle={subtitulo} />
@@ -115,10 +148,16 @@ export async function VencimentosPlanilha({ compacto = false }: { compacto?: boo
     <Card className={vencidos.length || deHoje.length ? "border-amber-200" : undefined}>
       <CardHeader title={compacto ? "Contas da planilha" : "Vencimentos da planilha"} subtitle={subtitulo} />
       <CardBody className="space-y-4">
-        <Grupo titulo="Vencidos" itens={vencidos} tom="text-red-700" />
+        <Grupo
+          titulo="Vencidos nos últimos 30 dias"
+          itens={vencidos}
+          tom="text-red-700"
+          limite={compacto ? 5 : 15}
+          rodape={rodapeAntigos}
+        />
         <Grupo titulo="Vencem hoje" itens={deHoje} tom="text-amber-700" />
         {compacto ? null : <Grupo titulo="Próximos 7 dias" itens={proximos} tom="text-gray-600" />}
-        {!vencidos.length && !deHoje.length && (compacto || !proximos.length) ? (
+        {!vencidos.length && !deHoje.length && !qtdAntigos && (compacto || !proximos.length) ? (
           <p className="text-sm text-gray-500">Nada vencendo hoje{compacto ? "" : " nem nos próximos 7 dias"}.</p>
         ) : null}
       </CardBody>
