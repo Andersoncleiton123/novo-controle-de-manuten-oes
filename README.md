@@ -6,7 +6,7 @@ Sistema de gestão financeira, administrativa e operacional da UNIC CAR Locaçõ
 
 - **Aplicação:** Next.js 16 em modo estático (`output: "export"`), TypeScript, Tailwind CSS
 - **Banco, login e arquivos:** Supabase (Postgres, Auth, Storage) – plano gratuito
-- **Hospedagem:** Cloudflare Pages – plano gratuito (arquivos estáticos)
+- **Hospedagem:** Vercel – plano gratuito (site estático, sem funções de servidor)
 - **Rotinas:** GitHub Actions – backup semanal do banco, cópia mensal dos arquivos, prevenção de pausa
 
 Não há servidor de aplicação: as telas consultam o Supabase direto do navegador, com a sessão do usuário. **Todas as regras de acesso e de negócio ficam no banco** (RLS, triggers e funções), então valem para qualquer acesso.
@@ -44,12 +44,15 @@ Migrações em `supabase/migrations/`. Testes das regras em `supabase/tests/` (r
 
 Princípio central: a **despesa** é o registro único de custo (relatórios de custo somam `despesas` pela data da compra) e a **parcela** é o registro de pagamento (contas a pagar somam `parcelas`). Compras no cartão geram parcelas nas faturas dos meses seguintes; pagar a fatura apenas baixa as parcelas. Uma OS se liga a no máximo uma despesa. Conta paga não volta a pendente sem estorno do administrador, registrado na auditoria.
 
-## Publicação no Cloudflare Pages
+## Publicação na Vercel
 
-1. Cloudflare > Workers & Pages > Create > Pages > Connect to Git > este repositório.
-2. Build command: `npx next build` · Build output directory: `out`
-3. Environment variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NODE_VERSION=22`.
-4. No Supabase (Authentication > URL Configuration), cadastrar o endereço do Cloudflare como Site URL e em Redirect URLs (`https://<endereço>/auth/confirm`).
+Projeto `controle-manutencao-frota`, ligado a este repositório. A Vercel reconhece o `output: "export"` e publica a pasta `out/` sem configuração extra.
+
+1. Variáveis de ambiente do projeto: `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` (as mesmas de hoje).
+2. No Supabase (Authentication > URL Configuration), o endereço da Vercel deve estar como Site URL e em Redirect URLs (`https://<endereço>/auth/confirm`).
+3. A estrutura do banco (`supabase/migrations/`) deve ser aplicada antes de publicar esta versão: as telas dependem das colunas e perfis novos.
+
+Termos da Vercel: o plano gratuito (Hobby) é descrito como "personal or non-commercial use". Avaliar a necessidade do plano Pro se a Vercel questionar o uso.
 
 ## Rotinas automáticas (GitHub Actions)
 
