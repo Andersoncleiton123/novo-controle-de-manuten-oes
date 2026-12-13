@@ -67,23 +67,19 @@ export async function exigirAdmin(): Promise<string | null> {
   return (await isAdmin()) ? null : "Somente o administrador pode fazer esta operação.";
 }
 
-// Área financeira (despesas, boletos, cartões): só o administrador logado, mesmo com o acesso livre
-// ligado no resto do sistema. O banco também bloqueia quem não é administrador.
-async function ehAdministradorLogado(): Promise<boolean> {
-  const u = await getUsuarioAtual();
-  return Boolean(u && u.aprovado && u.emailConfirmado && u.perfil === "admin");
-}
+// Área financeira (despesas, boletos, cartões): segue o mesmo modo do restante do sistema.
+// Com o acesso livre ligado, ninguém precisa entrar. Com o login obrigatório ligado, só usuário
+// aprovado entra, e o banco restringe o que cada perfil vê (diretoria, financeiro, etc.).
 
-// Para páginas: manda para o login quem não entrou; retorna false se entrou sem ser administrador.
+// Para páginas: manda para o login quem não entrou (só com login obrigatório); false = sem permissão.
 export async function exigirFinanceiroPagina(destino: string): Promise<boolean> {
+  if (!(await loginObrigatorio())) return true;
   const u = await getUsuarioAtual();
   if (!u) redirect(`/login?next=${encodeURIComponent(destino)}`);
-  return ehAdministradorLogado();
+  return u.aprovado && u.emailConfirmado;
 }
 
 // Para server actions: mensagem de erro, ou null quando liberado.
 export async function exigirFinanceiro(): Promise<string | null> {
-  const u = await getUsuarioAtual();
-  if (!u) return "Sessão expirada. Entre novamente na área de despesas.";
-  return (await ehAdministradorLogado()) ? null : "Somente o administrador acessa as despesas.";
+  return exigirAprovado();
 }

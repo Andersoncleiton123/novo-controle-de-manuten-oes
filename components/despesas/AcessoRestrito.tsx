@@ -6,8 +6,8 @@ export function AcessoRestrito() {
       <h1 className="text-xl font-semibold text-gray-900">Despesas</h1>
       <Card>
         <CardBody className="space-y-2 text-sm text-gray-700">
-          <p className="font-medium text-gray-900">Acesso restrito ao administrador.</p>
-          <p>Esta conta não tem permissão para ver despesas, boletos e cartões.</p>
+          <p className="font-medium text-gray-900">Acesso restrito.</p>
+          <p>Esta conta ainda não foi aprovada pelo administrador para ver despesas, boletos e cartões.</p>
         </CardBody>
       </Card>
     </div>

@@ -8,7 +8,6 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Input, Select } from "@/components/ui/Field";
 import { StatCard } from "@/components/ui/StatCard";
 import { AcessoRestrito } from "@/components/despesas/AcessoRestrito";
-import { sairDespesas } from "@/app/despesas/actions";
 import { formatCurrency, formatDate, todayISO } from "@/lib/format";
 import { FORMA_PAGAMENTO_LABEL, GRUPO_LABEL } from "@/lib/labels";
 import type { DespesaView, GrupoCategoria } from "@/lib/types";
@@ -62,11 +61,6 @@ export default async function DespesasPage({ searchParams }: { searchParams: Pro
             Cartões
           </LinkButton>
           <LinkButton href="/despesas/nova">+ Lançar despesa</LinkButton>
-          <form action={sairDespesas}>
-            <button type="submit" className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100">
-              Sair
-            </button>
-          </form>
         </div>
       </div>
 

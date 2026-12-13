@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { exigirFinanceiro } from "@/lib/auth";
 import type { FormaPagamento } from "@/lib/types";
@@ -31,13 +30,6 @@ function valor(v: FormDataEntryValue | null): number | null {
 }
 
 const exigirLogin = exigirFinanceiro;
-
-// Encerra a sessão do administrador e volta ao sistema (que continua sem login).
-export async function sairDespesas() {
-  const supabase = await createClient();
-  await supabase.auth.signOut();
-  redirect("/");
-}
 
 async function resolveSupplierId(
   supabase: Awaited<ReturnType<typeof createClient>>,
