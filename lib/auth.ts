@@ -1,5 +1,6 @@
 // Só para uso no servidor.
 import { cache } from "react";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 export type Perfil = "admin" | "consultor";
@@ -64,4 +65,21 @@ export async function exigirAdmin(): Promise<string | null> {
   const erro = await exigirAprovado();
   if (erro) return erro;
   return (await isAdmin()) ? null : "Somente o administrador pode fazer esta operação.";
+}
+
+// Área financeira (despesas, boletos, cartões): segue o mesmo modo do restante do sistema.
+// Com o acesso livre ligado, ninguém precisa entrar. Com o login obrigatório ligado, só usuário
+// aprovado entra, e o banco restringe o que cada perfil vê (diretoria, financeiro, etc.).
+
+// Para páginas: manda para o login quem não entrou (só com login obrigatório); false = sem permissão.
+export async function exigirFinanceiroPagina(destino: string): Promise<boolean> {
+  if (!(await loginObrigatorio())) return true;
+  const u = await getUsuarioAtual();
+  if (!u) redirect(`/login?next=${encodeURIComponent(destino)}`);
+  return u.aprovado && u.emailConfirmado;
+}
+
+// Para server actions: mensagem de erro, ou null quando liberado.
+export async function exigirFinanceiro(): Promise<string | null> {
+  return exigirAprovado();
 }

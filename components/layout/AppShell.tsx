@@ -17,6 +17,7 @@ import {
   Users,
   ScrollText,
   FileText,
+  Receipt,
   LogOut,
   Menu,
   X,
@@ -41,6 +42,7 @@ const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   Users,
   ScrollText,
   FileText,
+  Receipt,
 };
 
 function isActive(href: string, pathname: string, search: URLSearchParams | null) {

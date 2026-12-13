@@ -286,6 +286,135 @@ export type AuditLogEntry = {
   depois: Record<string, unknown> | null;
 };
 
+// ---- Despesas (gestão financeira) -------------------------------------------------
+export type GrupoCategoria =
+  | "administrativa"
+  | "diretoria"
+  | "operacional"
+  | "preventiva"
+  | "corretiva"
+  | "quebra"
+  | "desgaste_prematuro";
+
+export type FormaPagamento = "boleto" | "cartao_credito" | "pix" | "transferencia" | "dinheiro" | "outros";
+
+export type CentroCusto = {
+  id: string;
+  codigo: string;
+  nome: string;
+  restrito_diretoria: boolean;
+  ativo: boolean;
+};
+
+export type Categoria = {
+  id: string;
+  grupo: GrupoCategoria;
+  nome: string;
+  centro_custo_padrao_id: string | null;
+  exige_veiculo: boolean;
+  fornecedor_opcional: boolean;
+  ordem: number;
+  ativo: boolean;
+};
+
+export type Cartao = {
+  id: string;
+  nome: string;
+  instituicao: string;
+  final: string | null;
+  titular: string | null;
+  dia_fechamento: number;
+  dia_vencimento: number;
+  uso_diretoria: boolean;
+  ativo: boolean;
+};
+
+export type Despesa = {
+  id: string;
+  numero: string;
+  data_compra: string;
+  descricao: string;
+  categoria_id: string;
+  centro_custo_id: string;
+  fornecedor_id: string | null;
+  tipo_documento: string;
+  numero_documento: string | null;
+  valor_total: number;
+  forma_pagamento: FormaPagamento;
+  cartao_id: string | null;
+  qtd_parcelas: number;
+  primeiro_vencimento: string | null;
+  natureza: "fixa" | "variavel";
+  veiculo_id: string | null;
+  responsavel_compra: string | null;
+  status: "ativa" | "cancelada";
+  motivo_cancelamento: string | null;
+  observacoes: string | null;
+};
+
+export type Parcela = {
+  id: string;
+  despesa_id: string;
+  numero: number;
+  total: number;
+  valor: number;
+  data_vencimento: string;
+  linha_digitavel: string | null;
+  fatura_id: string | null;
+  status: "aberta" | "paga" | "cancelada";
+};
+
+export type DespesaView = {
+  id: string;
+  numero: string;
+  data_compra: string;
+  descricao: string;
+  valor_total: number;
+  forma_pagamento: FormaPagamento;
+  qtd_parcelas: number;
+  tipo_documento: string;
+  numero_documento: string | null;
+  natureza: string;
+  origem: string;
+  status: "ativa" | "cancelada";
+  categoria_id: string;
+  categoria: string;
+  grupo: GrupoCategoria;
+  centro_custo_id: string;
+  centro_custo_codigo: string;
+  centro_custo: string;
+  fornecedor_id: string | null;
+  fornecedor: string | null;
+  veiculo_id: string | null;
+  placa: string | null;
+  numero_interno: string | null;
+  cartao_id: string | null;
+  cartao: string | null;
+  responsavel_compra: string | null;
+  created_at: string;
+};
+
+export type ContaAPagarView = {
+  tipo_linha: "parcela" | "fatura";
+  id: string;
+  despesa_id: string | null;
+  despesa_numero: string | null;
+  fornecedor: string | null;
+  descricao: string;
+  categoria: string;
+  grupo: string | null;
+  centro_custo: string | null;
+  placa: string | null;
+  parcela: string | null;
+  valor: number;
+  forma_pagamento: FormaPagamento;
+  data_vencimento: string;
+  data_pagamento: string | null;
+  valor_pago: number | null;
+  linha_digitavel: string | null;
+  situacao: "aberta" | "vencida" | "paga";
+};
+
 // Minimal Database generic so supabase-js typing compiles. Not exhaustive
 // (legacy tables/views from before V1 are intentionally omitted).
 //
@@ -367,6 +496,16 @@ export type Database = {
       };
       profiles: { Row: Profile; Insert: Partial<Profile>; Update: Partial<Profile>; Relationships: [] };
       audit_log: { Row: AuditLogEntry; Insert: Partial<AuditLogEntry>; Update: Partial<AuditLogEntry>; Relationships: [] };
+      centros_custo: {
+        Row: CentroCusto;
+        Insert: Partial<CentroCusto>;
+        Update: Partial<CentroCusto>;
+        Relationships: [];
+      };
+      categorias: { Row: Categoria; Insert: Partial<Categoria>; Update: Partial<Categoria>; Relationships: [] };
+      cartoes: { Row: Cartao; Insert: Partial<Cartao>; Update: Partial<Cartao>; Relationships: [] };
+      despesas: { Row: Despesa; Insert: Partial<Despesa>; Update: Partial<Despesa>; Relationships: [] };
+      parcelas: { Row: Parcela; Insert: Partial<Parcela>; Update: Partial<Parcela>; Relationships: [] };
       maintenance_history: {
         Row: MaintenanceHistoryEntry;
         Insert: Partial<MaintenanceHistoryEntry>;
@@ -379,7 +518,19 @@ export type Database = {
       v_alerts: { Row: AlertFeedItem; Relationships: [] };
       v_full_history: { Row: FullHistoryEntry; Relationships: [] };
       v_dashboard_summary: { Row: DashboardSummary; Relationships: [] };
+      v_despesas: { Row: DespesaView; Relationships: [] };
+      v_contas_a_pagar: { Row: ContaAPagarView; Relationships: [] };
     };
-    Functions: Record<string, never>;
+    Functions: {
+      pagar_parcela: {
+        Args: { p_parcela: string; p_data: string; p_valor_pago?: number | null; p_identificacao?: string | null };
+        Returns: undefined;
+      };
+      pagar_fatura: { Args: { p_fatura: string; p_data: string }; Returns: undefined };
+      ajustar_parcelas: {
+        Args: { p_despesa: string; p_parcelas: { numero: number; valor: number; vencimento: string }[] };
+        Returns: undefined;
+      };
+    };
   };
 };
