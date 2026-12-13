@@ -82,14 +82,11 @@ export async function createDespesa(formData: FormData): Promise<ActionResult> {
     }
   }
 
-  const fornecedorSelecionado = str(formData.get("fornecedor_id"));
-  const fornecedorNovo = str(formData.get("fornecedor_novo"));
-  let fornecedorId = fornecedorSelecionado;
-  if (!fornecedorId && fornecedorNovo) {
-    const r = await resolveSupplierId(supabase, fornecedorNovo);
-    if (r.error) return { error: r.error };
-    fornecedorId = r.id;
-  }
+  // Fornecedor pelo nome: usa o cadastrado ou cadastra na hora.
+  const r = await resolveSupplierId(supabase, str(formData.get("fornecedor_nome")));
+  if (r.error) return { error: r.error };
+  const fornecedorId = r.id;
+  const numeroDocumento = str(formData.get("numero_documento"));
 
   const { data: despesa, error } = await supabase
     .from("despesas")
@@ -99,8 +96,8 @@ export async function createDespesa(formData: FormData): Promise<ActionResult> {
       categoria_id: categoriaId,
       centro_custo_id: centroId,
       fornecedor_id: fornecedorId,
-      tipo_documento: str(formData.get("tipo_documento")) ?? "nota_fiscal",
-      numero_documento: str(formData.get("numero_documento")),
+      tipo_documento: numeroDocumento ? "nota_fiscal" : "outro",
+      numero_documento: numeroDocumento,
       valor_total: total,
       forma_pagamento: forma,
       cartao_id: cartaoId,
