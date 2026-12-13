@@ -56,6 +56,9 @@ export type PlanilhaEnvio = {
   arquivo: string | null;
   data_referencia: string;
   qtd_itens: number;
+  tipo: "vencimentos" | "completo";
+  colunas: Record<string, string> | null;
+  condicoes: { nome: string; parcelas: number }[] | null;
 };
 
 export type PlanilhaVencimento = {
@@ -70,6 +73,46 @@ export type PlanilhaVencimento = {
   parcela: string | null;
   valor: number | null;
   observacao: string | null;
+};
+
+export type PlanilhaLinhaView = {
+  id: string;
+  origem: "planilha" | "sistema";
+  linha: number | null;
+  alteracao_id: string | null;
+  alteracao_status: "pendente" | "gravado" | "conflito" | null;
+  tipo: string | null;
+  centro: string | null;
+  data: string | null;
+  nf: string | null;
+  fornecedor: string | null;
+  servico: string | null;
+  valor_compra: number | null;
+  cond_pgto: string | null;
+  valor_parcela: number | null;
+  vencimento: string | null;
+  parcela: string | null;
+  despesa: string | null;
+  pago: boolean;
+  banco: string | null;
+  data_pagamento: string | null;
+  valores: Record<string, string>;
+  extras: Record<string, string> | null;
+};
+
+export type PlanilhaAlteracao = {
+  id: string;
+  tipo: "editar" | "novo";
+  linha: number | null;
+  chave: Record<string, string>;
+  campos: Record<string, string>;
+  status: "pendente" | "gravado" | "conflito" | "incorporada" | "cancelada";
+  mensagem: string | null;
+  arquivo_alterado: string | null;
+  criado_em: string;
+  atualizado_em: string;
+  gravado_em: string | null;
+  incorporado_em: string | null;
 };
 
 export type ItemPlanilha = Omit<PlanilhaVencimento, "id" | "envio_id">;
@@ -458,6 +501,18 @@ export type Database = {
       vehicles: { Row: Vehicle; Insert: Partial<Vehicle>; Update: Partial<Vehicle>; Relationships: [] };
       planilha_envios: { Row: PlanilhaEnvio; Insert: never; Update: never; Relationships: [] };
       planilha_vencimentos: { Row: PlanilhaVencimento; Insert: never; Update: never; Relationships: [] };
+      planilha_linhas: {
+        Row: { id: string; envio_id: string; linha: number; valores: Record<string, string>; extras: Record<string, string> | null };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      planilha_alteracoes: {
+        Row: PlanilhaAlteracao;
+        Insert: Pick<PlanilhaAlteracao, "tipo" | "campos"> & Partial<Pick<PlanilhaAlteracao, "linha" | "chave" | "status">>;
+        Update: Partial<Pick<PlanilhaAlteracao, "campos" | "status" | "mensagem" | "atualizado_em">>;
+        Relationships: [];
+      };
       suppliers: { Row: Supplier; Insert: Partial<Supplier>; Update: Partial<Supplier>; Relationships: [] };
       parts: { Row: Part; Insert: Partial<Part>; Update: Partial<Part>; Relationships: [] };
       maintenance_plans: {
@@ -546,6 +601,7 @@ export type Database = {
       v_dashboard_summary: { Row: DashboardSummary; Relationships: [] };
       v_despesas: { Row: DespesaView; Relationships: [] };
       v_contas_a_pagar: { Row: ContaAPagarView; Relationships: [] };
+      v_planilha: { Row: PlanilhaLinhaView; Relationships: [] };
     };
     Functions: {
       pagar_parcela: {
@@ -555,6 +611,18 @@ export type Database = {
       receber_vencimentos_planilha: {
         Args: { p_token: string; p_arquivo: string | null; p_data_referencia: string | null; p_itens: ItemPlanilha[] };
         Returns: { envio_id: string; itens: number };
+      };
+      receber_planilha_completa: {
+        Args: { p_token: string; p_arquivo: string | null; p_colunas: unknown; p_condicoes: unknown; p_linhas: unknown };
+        Returns: { envio_id: string; linhas: number; incorporadas: number };
+      };
+      listar_alteracoes_planilha: {
+        Args: { p_token: string };
+        Returns: { colunas: Record<string, string> | null; tem_novas: boolean; alteracoes: unknown[] };
+      };
+      confirmar_alteracoes_planilha: {
+        Args: { p_token: string; p_arquivo: string | null; p_resultados: unknown };
+        Returns: { atualizadas: number };
       };
       pagar_fatura: { Args: { p_fatura: string; p_data: string }; Returns: undefined };
       ajustar_parcelas: {
