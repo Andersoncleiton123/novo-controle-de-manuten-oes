@@ -42,7 +42,7 @@ export function FieldGroup({
   label: string;
   htmlFor?: string;
   required?: boolean;
-  hint?: string;
+  hint?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (

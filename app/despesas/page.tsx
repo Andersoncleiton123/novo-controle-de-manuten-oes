@@ -113,9 +113,6 @@ export default async function DespesasPage({ searchParams }: { searchParams: Pro
           <LinkButton href="/despesas/contas" variant="secondary">
             Contas a pagar
           </LinkButton>
-          <LinkButton href="/despesas/cartoes" variant="secondary">
-            Cartões
-          </LinkButton>
           <LinkButton href="/despesas/nova">+ Lançar despesa</LinkButton>
         </div>
       </div>
