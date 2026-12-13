@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Input, Select } from "@/components/ui/Field";
 import { StatCard } from "@/components/ui/StatCard";
 import { AcessoRestrito } from "@/components/despesas/AcessoRestrito";
+import { VencimentosPlanilha } from "@/components/despesas/VencimentosPlanilha";
 import { formatCurrency, formatDate, todayISO } from "@/lib/format";
 import { FORMA_PAGAMENTO_LABEL, GRUPO_LABEL } from "@/lib/labels";
 import type { ContaAPagarView, DespesaView, GrupoCategoria } from "@/lib/types";
@@ -131,6 +132,8 @@ export default async function DespesasPage({ searchParams }: { searchParams: Pro
         />
         <StatCard label={`Vencem em 7 dias (${proximas.length})`} value={formatCurrency(somaContas(proximas))} tone="orange" />
       </div>
+
+      <VencimentosPlanilha />
 
       {contas.length ? (
         <Card className="p-0">

@@ -1,7 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const ROTAS_PUBLICAS = ["/login", "/auth"];
+// /api/planilha confere o próprio token; não pode ser mandado para o login.
+const ROTAS_PUBLICAS = ["/login", "/auth", "/api/planilha"];
 
 // Renova a sessão do Supabase a cada requisição e manda para /login quem não está logado.
 export async function proxy(request: NextRequest) {

@@ -50,6 +50,30 @@ export type Vehicle = {
   updated_at: string;
 };
 
+export type PlanilhaEnvio = {
+  id: string;
+  recebido_em: string;
+  arquivo: string | null;
+  data_referencia: string;
+  qtd_itens: number;
+};
+
+export type PlanilhaVencimento = {
+  id: string;
+  envio_id: string;
+  vencimento: string;
+  fornecedor: string | null;
+  descricao: string | null;
+  placa: string | null;
+  nf: string | null;
+  forma_pagamento: string | null;
+  parcela: string | null;
+  valor: number | null;
+  observacao: string | null;
+};
+
+export type ItemPlanilha = Omit<PlanilhaVencimento, "id" | "envio_id">;
+
 export type Supplier = {
   id: string;
   nome: string;
@@ -432,6 +456,8 @@ export type Database = {
   public: {
     Tables: {
       vehicles: { Row: Vehicle; Insert: Partial<Vehicle>; Update: Partial<Vehicle>; Relationships: [] };
+      planilha_envios: { Row: PlanilhaEnvio; Insert: never; Update: never; Relationships: [] };
+      planilha_vencimentos: { Row: PlanilhaVencimento; Insert: never; Update: never; Relationships: [] };
       suppliers: { Row: Supplier; Insert: Partial<Supplier>; Update: Partial<Supplier>; Relationships: [] };
       parts: { Row: Part; Insert: Partial<Part>; Update: Partial<Part>; Relationships: [] };
       maintenance_plans: {
@@ -525,6 +551,10 @@ export type Database = {
       pagar_parcela: {
         Args: { p_parcela: string; p_data: string; p_valor_pago?: number | null; p_identificacao?: string | null };
         Returns: undefined;
+      };
+      receber_vencimentos_planilha: {
+        Args: { p_token: string; p_arquivo: string | null; p_data_referencia: string | null; p_itens: ItemPlanilha[] };
+        Returns: { envio_id: string; itens: number };
       };
       pagar_fatura: { Args: { p_fatura: string; p_data: string }; Returns: undefined };
       ajustar_parcelas: {

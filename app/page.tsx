@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { PlacaMercosul } from "@/components/ui/PlacaMercosul";
 import { Badge } from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";
+import { VencimentosPlanilha } from "@/components/despesas/VencimentosPlanilha";
 import { formatCurrency, formatDate, formatHoras, formatKm, formatRestante } from "@/lib/format";
 import {
   NIVEL_ALERTA_COLOR,
@@ -151,6 +152,8 @@ export default async function DashboardPage() {
           icon={<CircleDollarSign className="h-4 w-4 text-gray-400" />}
         />
       </div>
+
+      <VencimentosPlanilha compacto />
 
       <Card className={pendentes > 0 ? "border-amber-200" : undefined}>
         <CardHeader
