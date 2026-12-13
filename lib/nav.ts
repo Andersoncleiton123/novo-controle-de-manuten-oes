@@ -7,6 +7,7 @@ export const NAV_ITEMS = [
   { href: "/problemas", label: "Problemas", icon: "AlertTriangle", admin: false },
   { href: "/historico", label: "Histórico", icon: "History", admin: false },
   { href: "/relatorios", label: "Relatórios", icon: "FileText", admin: false },
+  { href: "/despesas", label: "Despesas", icon: "Receipt", admin: false },
   { href: "/custos", label: "Custos", icon: "CircleDollarSign", admin: false },
   { href: "/calendario", label: "Calendário", icon: "Calendar", admin: false },
   { href: "/permissoes", label: "Permissões", icon: "ShieldCheck", admin: false },

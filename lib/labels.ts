@@ -1,5 +1,7 @@
 import type {
   CorrectiveStatus,
+  FormaPagamento,
+  GrupoCategoria,
   NivelAlerta,
   OrderStatus,
   OrderTipo,
@@ -113,5 +115,47 @@ export const CATEGORIA_HISTORICO_LABEL: Record<string, string> = {
   pneu: "Troca de pneu",
   lubrificante: "Lubrificante",
   revisao: "Revisão preventiva",
+  outro: "Outro",
+};
+
+// Ordem em que os grupos aparecem nas telas de despesas.
+export const GRUPO_LABEL: Record<GrupoCategoria, string> = {
+  administrativa: "Conta administrativa",
+  diretoria: "Conta da diretoria",
+  operacional: "Operacional",
+  preventiva: "Serviço preventivo",
+  corretiva: "Serviço corretivo",
+  quebra: "Quebra",
+  desgaste_prematuro: "Desgaste prematuro",
+};
+
+export const FORMA_PAGAMENTO_LABEL: Record<FormaPagamento, string> = {
+  boleto: "Boleto",
+  cartao_credito: "Cartão de crédito",
+  pix: "PIX",
+  transferencia: "Transferência",
+  dinheiro: "Dinheiro",
+  outros: "Outros",
+};
+
+export const SITUACAO_CONTA_LABEL: Record<string, string> = {
+  aberta: "A vencer",
+  vencida: "Vencida",
+  paga: "Paga",
+};
+
+export const SITUACAO_CONTA_COLOR: Record<string, string> = {
+  aberta: "bg-blue-100 text-blue-800",
+  vencida: "bg-red-100 text-red-800",
+  paga: "bg-green-100 text-green-800",
+};
+
+export const TIPO_DOCUMENTO_LABEL: Record<string, string> = {
+  nota_fiscal: "Nota fiscal",
+  recibo: "Recibo",
+  boleto: "Boleto",
+  cupom_fiscal: "Cupom fiscal",
+  fatura: "Fatura",
+  contrato: "Contrato",
   outro: "Outro",
 };
