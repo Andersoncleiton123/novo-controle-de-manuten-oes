@@ -307,10 +307,22 @@ function FormularioDespesa({
       </div>
 
       {forma === "cartao_credito" ? (
-        <FieldGroup label="Cartão" htmlFor="cartao_id" required hint="As parcelas entram nas faturas do cartão.">
+        <FieldGroup
+          label="Cartão"
+          htmlFor="cartao_id"
+          required
+          hint={
+            <>
+              As parcelas entram nas faturas do cartão.{" "}
+              <a href="/despesas/cartoes" className="underline">
+                Cadastrar cartão
+              </a>
+            </>
+          }
+        >
           <Select id="cartao_id" name="cartao_id" defaultValue={cartoesPermitidos.length === 1 ? cartoesPermitidos[0].id : ""} required>
             <option value="" disabled>
-              {cartoesPermitidos.length ? "Selecione…" : "Nenhum cartão cadastrado (Despesas → Cartões)"}
+              {cartoesPermitidos.length ? "Selecione…" : "Nenhum cartão cadastrado"}
             </option>
             {cartoesPermitidos.map((c) => (
               <option key={c.id} value={c.id}>
