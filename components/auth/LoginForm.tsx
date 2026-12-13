@@ -15,7 +15,7 @@ const ERROS: Record<string, string> = {
   "User already registered": "Este e-mail já tem conta. Use Entrar.",
 };
 
-export function LoginForm() {
+export function LoginForm({ destino = "/" }: { destino?: string }) {
   const router = useRouter();
   const [modo, setModo] = useState<Modo>("entrar");
   const [error, setError] = useState<string | null>(null);
@@ -63,7 +63,7 @@ export function LoginForm() {
               if (modo === "entrar") {
                 const { error } = await supabase.auth.signInWithPassword({ email, password: senha });
                 if (error) return setError(traduz(error.message));
-                router.replace("/");
+                router.replace(destino);
                 router.refresh();
               } else if (modo === "criar") {
                 if (senha.length < 8 || !/[0-9]/.test(senha) || !/[^A-Za-z0-9]/.test(senha)) {

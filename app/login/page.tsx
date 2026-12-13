@@ -1,7 +1,9 @@
 import { LoginForm } from "@/components/auth/LoginForm";
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ msg?: string }> }) {
-  const { msg } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ msg?: string; next?: string }> }) {
+  const { msg, next } = await searchParams;
+  // Só caminhos internos, para não redirecionar a outro site.
+  const destino = next && /^\/[A-Za-z0-9/_-]*$/.test(next) ? next : "/";
   const aviso =
     msg === "confirmado"
       ? "E-mail confirmado. Entre com seu e-mail e senha."
@@ -22,7 +24,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </div>
         </div>
         {aviso ? <div className="rounded-lg bg-blue-50 px-3 py-2 text-sm text-blue-800">{aviso}</div> : null}
-        <LoginForm />
+        <LoginForm destino={destino} />
       </div>
     </div>
   );

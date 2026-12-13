@@ -1,8 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { exigirAprovado, loginObrigatorio } from "@/lib/auth";
+import { exigirFinanceiro } from "@/lib/auth";
 import type { FormaPagamento } from "@/lib/types";
 
 type ActionResult = { error?: string; id?: string; aviso?: string };
@@ -29,9 +30,13 @@ function valor(v: FormDataEntryValue | null): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-async function exigirLogin(): Promise<string | null> {
-  if (!(await loginObrigatorio())) return "Despesas exigem login obrigatório ativo.";
-  return exigirAprovado();
+const exigirLogin = exigirFinanceiro;
+
+// Encerra a sessão do administrador e volta ao sistema (que continua sem login).
+export async function sairDespesas() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  redirect("/");
 }
 
 async function resolveSupplierId(

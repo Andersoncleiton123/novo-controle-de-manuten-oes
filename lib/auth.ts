@@ -1,5 +1,6 @@
 // Só para uso no servidor.
 import { cache } from "react";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 export type Perfil = "admin" | "consultor";
@@ -64,4 +65,25 @@ export async function exigirAdmin(): Promise<string | null> {
   const erro = await exigirAprovado();
   if (erro) return erro;
   return (await isAdmin()) ? null : "Somente o administrador pode fazer esta operação.";
+}
+
+// Área financeira (despesas, boletos, cartões): só o administrador logado, mesmo com o acesso livre
+// ligado no resto do sistema. O banco também bloqueia quem não é administrador.
+async function ehAdministradorLogado(): Promise<boolean> {
+  const u = await getUsuarioAtual();
+  return Boolean(u && u.aprovado && u.emailConfirmado && u.perfil === "admin");
+}
+
+// Para páginas: manda para o login quem não entrou; retorna false se entrou sem ser administrador.
+export async function exigirFinanceiroPagina(destino: string): Promise<boolean> {
+  const u = await getUsuarioAtual();
+  if (!u) redirect(`/login?next=${encodeURIComponent(destino)}`);
+  return ehAdministradorLogado();
+}
+
+// Para server actions: mensagem de erro, ou null quando liberado.
+export async function exigirFinanceiro(): Promise<string | null> {
+  const u = await getUsuarioAtual();
+  if (!u) return "Sessão expirada. Entre novamente na área de despesas.";
+  return (await ehAdministradorLogado()) ? null : "Somente o administrador acessa as despesas.";
 }

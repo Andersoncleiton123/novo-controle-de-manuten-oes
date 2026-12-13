@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { loginObrigatorio } from "@/lib/auth";
+import { exigirFinanceiroPagina } from "@/lib/auth";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { LinkButton } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Input, Select } from "@/components/ui/Field";
 import { StatCard } from "@/components/ui/StatCard";
-import { LoginNecessario } from "@/components/despesas/LoginNecessario";
+import { AcessoRestrito } from "@/components/despesas/AcessoRestrito";
+import { sairDespesas } from "@/app/despesas/actions";
 import { formatCurrency, formatDate, todayISO } from "@/lib/format";
 import { FORMA_PAGAMENTO_LABEL, GRUPO_LABEL } from "@/lib/labels";
 import type { DespesaView, GrupoCategoria } from "@/lib/types";
@@ -23,7 +24,7 @@ function intervaloDoMes(mes: string) {
 }
 
 export default async function DespesasPage({ searchParams }: { searchParams: Promise<Filtros> }) {
-  if (!(await loginObrigatorio())) return <LoginNecessario />;
+  if (!(await exigirFinanceiroPagina("/despesas"))) return <AcessoRestrito />;
 
   const { mes: mesParam, grupo, forma, aviso } = await searchParams;
   const mes = /^\d{4}-(0[1-9]|1[0-2])$/.test(mesParam ?? "") ? (mesParam as string) : todayISO().slice(0, 7);
@@ -61,6 +62,11 @@ export default async function DespesasPage({ searchParams }: { searchParams: Pro
             Cartões
           </LinkButton>
           <LinkButton href="/despesas/nova">+ Lançar despesa</LinkButton>
+          <form action={sairDespesas}>
+            <button type="submit" className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100">
+              Sair
+            </button>
+          </form>
         </div>
       </div>
 

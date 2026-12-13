@@ -1,15 +1,15 @@
 import { createClient } from "@/lib/supabase/server";
-import { loginObrigatorio } from "@/lib/auth";
+import { exigirFinanceiroPagina } from "@/lib/auth";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { DespesaForm } from "@/components/despesas/DespesaForm";
-import { LoginNecessario } from "@/components/despesas/LoginNecessario";
+import { AcessoRestrito } from "@/components/despesas/AcessoRestrito";
 import { createDespesa } from "@/app/despesas/actions";
 import type { Cartao, Categoria, CentroCusto, Vehicle } from "@/lib/types";
 
 export const revalidate = 0;
 
 export default async function NovaDespesaPage() {
-  if (!(await loginObrigatorio())) return <LoginNecessario />;
+  if (!(await exigirFinanceiroPagina("/despesas/nova"))) return <AcessoRestrito />;
   const supabase = await createClient();
 
   const [{ data: categorias }, { data: centros }, { data: cartoes }, { data: fornecedores }, { data: veiculos }] =

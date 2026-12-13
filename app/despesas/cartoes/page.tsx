@@ -1,18 +1,18 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { loginObrigatorio } from "@/lib/auth";
+import { exigirFinanceiroPagina } from "@/lib/auth";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { CartaoForm } from "@/components/despesas/CartaoForm";
-import { LoginNecessario } from "@/components/despesas/LoginNecessario";
+import { AcessoRestrito } from "@/components/despesas/AcessoRestrito";
 import { createCartao } from "@/app/despesas/actions";
 import type { Cartao } from "@/lib/types";
 
 export const revalidate = 0;
 
 export default async function CartoesPage() {
-  if (!(await loginObrigatorio())) return <LoginNecessario />;
+  if (!(await exigirFinanceiroPagina("/despesas/cartoes"))) return <AcessoRestrito />;
   const supabase = await createClient();
   const { data: cartoes } = await supabase.from("cartoes").select("*").order("nome").returns<Cartao[]>();
 

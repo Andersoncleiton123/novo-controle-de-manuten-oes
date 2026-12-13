@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { loginObrigatorio } from "@/lib/auth";
+import { exigirFinanceiroPagina } from "@/lib/auth";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Select } from "@/components/ui/Field";
 import { StatCard } from "@/components/ui/StatCard";
-import { LoginNecessario } from "@/components/despesas/LoginNecessario";
+import { AcessoRestrito } from "@/components/despesas/AcessoRestrito";
 import { PagarForm } from "@/components/despesas/PagarForm";
 import { pagarConta } from "@/app/despesas/actions";
 import { formatCurrency, formatDate } from "@/lib/format";
@@ -16,7 +16,7 @@ import type { ContaAPagarView } from "@/lib/types";
 export const revalidate = 0;
 
 export default async function ContasAPagarPage({ searchParams }: { searchParams: Promise<{ situacao?: string }> }) {
-  if (!(await loginObrigatorio())) return <LoginNecessario />;
+  if (!(await exigirFinanceiroPagina("/despesas/contas"))) return <AcessoRestrito />;
 
   const { situacao = "pendentes" } = await searchParams;
   const supabase = await createClient();
