@@ -133,7 +133,9 @@ export default async function DespesasPage({ searchParams }: { searchParams: Pro
         <StatCard label={`Vencem em 7 dias (${proximas.length})`} value={formatCurrency(somaContas(proximas))} tone="orange" />
       </div>
 
-      <VencimentosPlanilha />
+      <div id="vencimentos-planilha" className="scroll-mt-4">
+        <VencimentosPlanilha />
+      </div>
 
       {contas.length ? (
         <Card className="p-0">

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { formatCurrency, formatDate } from "@/lib/format";
@@ -33,9 +34,23 @@ function Linha({ v }: { v: PlanilhaVencimento }) {
   );
 }
 
-function Grupo({ titulo, itens, tom }: { titulo: string; itens: PlanilhaVencimento[]; tom: string }) {
+function Grupo({
+  titulo,
+  itens,
+  tom,
+  limite,
+  rodape,
+}: {
+  titulo: string;
+  itens: PlanilhaVencimento[];
+  tom: string;
+  limite?: number;
+  rodape?: React.ReactNode;
+}) {
   if (!itens.length) return null;
   const total = itens.reduce((a, v) => a + (v.valor ?? 0), 0);
+  const visiveis = limite ? itens.slice(0, limite) : itens;
+  const ocultos = itens.length - visiveis.length;
   return (
     <div>
       <div className="flex items-baseline justify-between">
@@ -44,11 +59,13 @@ function Grupo({ titulo, itens, tom }: { titulo: string; itens: PlanilhaVencimen
         </h3>
         <span className={`text-xs font-semibold ${tom}`}>{formatCurrency(total)}</span>
       </div>
-      <ul className="divide-y divide-gray-100">
-        {itens.map((v) => (
+      <ul className={`divide-y divide-gray-100 ${!limite && itens.length > 15 ? "max-h-[32rem] overflow-y-auto pr-1" : ""}`}>
+        {visiveis.map((v) => (
           <Linha key={v.id} v={v} />
         ))}
       </ul>
+      {ocultos > 0 && !rodape ? <p className="pt-1 text-xs text-gray-500">E mais {ocultos}.</p> : null}
+      {rodape ? <div className="pt-1 text-xs">{rodape}</div> : null}
     </div>
   );
 }
@@ -76,17 +93,25 @@ export async function VencimentosPlanilha({ compacto = false }: { compacto?: boo
     );
   }
 
-  const { data } = await supabase
-    .from("planilha_vencimentos")
-    .select("*")
-    .eq("envio_id", envio.id)
-    .order("vencimento")
-    .returns<PlanilhaVencimento[]>();
-  const itens = data ?? [];
-
+  // A planilha traz todo o histórico em aberto; a consulta vem em blocos de 1.000 linhas (limite do banco).
   const hoje = hojeNatal();
   const limite = somaDias(hoje, 7);
-  const vencidos = itens.filter((v) => v.vencimento < hoje);
+  const itens: PlanilhaVencimento[] = [];
+  for (let de = 0; de < 20000; de += 1000) {
+    const { data } = await supabase
+      .from("planilha_vencimentos")
+      .select("*")
+      .eq("envio_id", envio.id)
+      .lte("vencimento", limite)
+      .order("vencimento")
+      .order("id")
+      .range(de, de + 999)
+      .returns<PlanilhaVencimento[]>();
+    itens.push(...(data ?? []));
+    if (!data || data.length < 1000) break;
+  }
+
+  const vencidos = itens.filter((v) => v.vencimento < hoje).reverse();
   const deHoje = itens.filter((v) => v.vencimento === hoje);
   const proximos = itens.filter((v) => v.vencimento > hoje && v.vencimento <= limite);
 
@@ -115,7 +140,19 @@ export async function VencimentosPlanilha({ compacto = false }: { compacto?: boo
     <Card className={vencidos.length || deHoje.length ? "border-amber-200" : undefined}>
       <CardHeader title={compacto ? "Contas da planilha" : "Vencimentos da planilha"} subtitle={subtitulo} />
       <CardBody className="space-y-4">
-        <Grupo titulo="Vencidos" itens={vencidos} tom="text-red-700" />
+        <Grupo
+          titulo="Vencidos"
+          itens={vencidos}
+          tom="text-red-700"
+          limite={compacto ? 5 : undefined}
+          rodape={
+            compacto && vencidos.length > 5 ? (
+              <Link href="/despesas#vencimentos-planilha" className="font-medium text-brand-700 underline">
+                Ver todos os {vencidos.length} vencidos
+              </Link>
+            ) : null
+          }
+        />
         <Grupo titulo="Vencem hoje" itens={deHoje} tom="text-amber-700" />
         {compacto ? null : <Grupo titulo="Próximos 7 dias" itens={proximos} tom="text-gray-600" />}
         {!vencidos.length && !deHoje.length && (compacto || !proximos.length) ? (
