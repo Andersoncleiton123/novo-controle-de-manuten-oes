@@ -1,8 +1,27 @@
-import { createClient as createBrowser } from "@/lib/supabase/client";
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
+import type { Database } from "@/lib/types";
 
-// Com a hospedagem estática não há servidor de aplicação: as consultas rodam no navegador,
-// com a sessão do usuário logado. As regras de acesso por perfil ficam no banco (RLS).
-// Mantido com o mesmo nome para as telas existentes (await createClient()).
+// Cliente do servidor com a sessão do usuário logado (cookies). As regras de acesso
+// por perfil ficam no banco (RLS), então toda consulta roda como o usuário.
 export async function createClient() {
-  return createBrowser();
+  const cookieStore = await cookies();
+  return createServerClient<Database>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll();
+        },
+        setAll(cookiesToSet) {
+          try {
+            cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+          } catch {
+            // Chamado de Server Component: a sessão é renovada pelo proxy.
+          }
+        },
+      },
+    },
+  );
 }

@@ -1,6 +1,3 @@
-"use client";
-
-import { PaginaCliente } from "@/lib/pagina";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/Card";
@@ -10,6 +7,7 @@ import { formatCurrency, formatDate, formatHoras, formatKm } from "@/lib/format"
 import { CATEGORIA_HISTORICO_LABEL } from "@/lib/labels";
 import type { FullHistoryEntry, Vehicle } from "@/lib/types";
 
+export const revalidate = 0;
 
 type HistoryFilters = {
   veiculo?: string;
@@ -22,7 +20,7 @@ type HistoryFilters = {
   custo_max?: string;
 };
 
-async function renderHistoricoPage({ searchParams }: { searchParams: Promise<HistoryFilters> }) {
+export default async function HistoricoPage({ searchParams }: { searchParams: Promise<HistoryFilters> }) {
   const filters = await searchParams;
   const supabase = await createClient();
 
@@ -99,7 +97,7 @@ async function renderHistoricoPage({ searchParams }: { searchParams: Promise<His
               return (
               <li key={h.id} className="flex items-center justify-between gap-3 px-4 py-3">
                 <div className="min-w-0">
-                  <Link href={`/veiculos/detalhe?id=${h.vehicle_id}`} className="truncate text-sm font-medium text-gray-900 hover:text-brand-700">
+                  <Link href={`/veiculos/${h.vehicle_id}`} className="truncate text-sm font-medium text-gray-900 hover:text-brand-700">
                     {vehicle ? (
                       <>
                         {vehicle.numero_interno ?? vehicle.identificador}{" "}
@@ -126,8 +124,4 @@ async function renderHistoricoPage({ searchParams }: { searchParams: Promise<His
       )}
     </div>
   );
-}
-
-export default function HistoricoPage() {
-  return <PaginaCliente render={renderHistoricoPage as never} />;
 }

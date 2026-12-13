@@ -1,11 +1,7 @@
-"use client";
-
-import { PaginaCliente } from "@/lib/pagina";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { PERMISSOES } from "@/lib/permissions";
-import { PERFIS } from "@/lib/auth";
 
-async function renderPermissoesPage() {
+export default function PermissoesPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-5">
       <div>
@@ -13,7 +9,7 @@ async function renderPermissoesPage() {
         <p className="text-sm text-gray-500">O que cada perfil pode fazer no sistema.</p>
       </div>
       <Card>
-        <CardHeader title="Quatro perfis de acesso" subtitle="O administrador aprova cada conta e define o perfil em Usuários." />
+        <CardHeader title="Administrador e consultor" subtitle="Administrador: vendas@uniccar.com.br" />
         <CardBody className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -21,26 +17,19 @@ async function renderPermissoesPage() {
                 <tr className="border-b border-gray-100 text-left text-xs text-gray-500">
                   <th className="px-4 py-2 font-medium">Área</th>
                   <th className="px-4 py-2 font-medium">Funcionalidade</th>
-                  {PERFIS.map((p) => (
-                    <th key={p.valor} className="px-4 py-2 text-center font-medium">
-                      {p.nome}
-                    </th>
-                  ))}
+                  <th className="px-4 py-2 text-center font-medium">Administrador</th>
+                  <th className="px-4 py-2 text-center font-medium">Consultor</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-50">
-                {PERMISSOES.map((linha) => (
-                  <tr key={linha.funcionalidade}>
-                    <td className="px-4 py-2 text-gray-500">{linha.grupo}</td>
-                    <td className="px-4 py-2 text-gray-900">{linha.funcionalidade}</td>
-                    {PERFIS.map((p) => {
-                      const v = linha[p.valor];
-                      return (
-                        <td key={p.valor} className={`px-4 py-2 text-center ${v === "não" ? "text-red-600" : ""}`}>
-                          {v}
-                        </td>
-                      );
-                    })}
+                {PERMISSOES.map((p) => (
+                  <tr key={p.funcionalidade}>
+                    <td className="px-4 py-2 text-gray-500">{p.grupo}</td>
+                    <td className="px-4 py-2 text-gray-900">{p.funcionalidade}</td>
+                    <td className="px-4 py-2 text-center">{p.admin ? "Sim" : "Não"}</td>
+                    <td className={`px-4 py-2 text-center ${p.consultor ? "" : "text-red-600"}`}>
+                      {p.consultor ? "Sim" : "Não"}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -50,8 +39,4 @@ async function renderPermissoesPage() {
       </Card>
     </div>
   );
-}
-
-export default function PermissoesPage() {
-  return <PaginaCliente render={renderPermissoesPage as never} />;
 }

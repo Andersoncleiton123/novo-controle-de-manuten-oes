@@ -1,6 +1,3 @@
-"use client";
-
-import { PaginaCliente } from "@/lib/pagina";
 import Link from "next/link";
 import { isAdmin } from "@/lib/auth";
 import { Gauge, Pencil } from "lucide-react";
@@ -24,8 +21,9 @@ import type { Vehicle, VehicleStatus, VehicleTipo, VehiclePlanStatus } from "@/l
 
 const NIVEL_ORDER: Record<string, number> = { atrasada: 0, atencao: 1, proxima: 2, sem_baseline: 3, em_dia: 4 };
 
+export const revalidate = 0;
 
-async function renderVeiculosPage({
+export default async function VeiculosPage({
   searchParams,
 }: {
   searchParams: Promise<{ q?: string; status?: string; tipo?: string }>;
@@ -136,7 +134,7 @@ async function renderVeiculosPage({
             return (
             <Card key={v.id} className="h-full p-4 transition-shadow hover:shadow-md">
               <div className="flex items-start justify-between gap-2">
-                <Link href={`/veiculos/detalhe?id=${v.id}`} className="min-w-0 flex-1">
+                <Link href={`/veiculos/${v.id}`} className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-gray-900">
                     {v.numero_interno ?? v.identificador}
                   </p>
@@ -149,7 +147,7 @@ async function renderVeiculosPage({
                   </div>
                   {admin ? (
                     <Link
-                      href={`/veiculos/editar?id=${v.id}`}
+                      href={`/veiculos/${v.id}/editar`}
                       aria-label="Editar veículo"
                       className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
                     >
@@ -158,7 +156,7 @@ async function renderVeiculosPage({
                   ) : null}
                 </div>
               </div>
-              <Link href={`/veiculos/detalhe?id=${v.id}`} className="mt-3 block">
+              <Link href={`/veiculos/${v.id}`} className="mt-3 block">
                 <div className="flex items-center justify-between gap-2 text-xs text-gray-600">
                   <PlacaMercosul placa={caminhao?.identificador ?? v.identificador} />
                   <span>{formatKm(leituras.km_atual)}</span>
@@ -203,7 +201,7 @@ async function renderVeiculosPage({
               </Link>
               <div className="mt-3 border-t border-gray-100 pt-2">
                 <Link
-                  href={`/veiculos/medicao?id=${leituras.id}`}
+                  href={`/veiculos/${leituras.id}/medicao`}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
                 >
                   <Gauge className="h-3.5 w-3.5" />
@@ -217,8 +215,4 @@ async function renderVeiculosPage({
       )}
     </div>
   );
-}
-
-export default function VeiculosPage() {
-  return <PaginaCliente render={renderVeiculosPage as never} />;
 }

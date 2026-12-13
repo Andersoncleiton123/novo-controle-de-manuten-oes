@@ -1,6 +1,5 @@
 "use client";
 
-import { recarregar } from "@/lib/pagina";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
@@ -38,7 +37,7 @@ export function DeleteVehicleButton({
               return;
             }
             router.push("/veiculos");
-            recarregar();
+            router.refresh();
           });
         }}
       >

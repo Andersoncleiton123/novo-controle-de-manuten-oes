@@ -1,6 +1,5 @@
 "use client";
 
-import { recarregar } from "@/lib/pagina";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { FieldGroup, Input, Select } from "@/components/ui/Field";
@@ -38,7 +37,7 @@ export function OrderStatusForm({
             setError(result.error);
             return;
           }
-          recarregar();
+          router.refresh();
         });
       }}
       className="flex flex-wrap items-end gap-3"

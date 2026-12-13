@@ -1,12 +1,10 @@
-export const dynamic = "force-static";
-
 import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "UNIC CAR – Gestão Empresarial",
-    short_name: "UNIC CAR – Gestão Empresarial",
-    description: "Gestão financeira, administrativa e operacional da UNIC CAR Locações.",
+    name: "UNIC SERVICE",
+    short_name: "UNIC SERVICE",
+    description: "Controle de manutenção da frota de caminhões betoneira da Unic Car.",
     start_url: "/",
     display: "standalone",
     background_color: "#0a0a0a",

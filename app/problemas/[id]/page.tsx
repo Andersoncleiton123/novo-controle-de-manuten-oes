@@ -1,8 +1,5 @@
-"use client";
-
-import { PaginaCliente } from "@/lib/pagina";
 import Link from "next/link";
-import { notFound } from "@/lib/pagina";
+import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
@@ -13,6 +10,7 @@ import { formatDate, formatHoras, formatKm } from "@/lib/format";
 import { CORRECTIVE_STATUS_LABEL, PRIORIDADE_COLOR, PRIORIDADE_LABEL } from "@/lib/labels";
 import type { Attachment, CorrectiveIssue, Vehicle } from "@/lib/types";
 
+export const revalidate = 0;
 
 type IssueWithVehicle = CorrectiveIssue & { vehicles: Vehicle | null };
 
@@ -22,7 +20,7 @@ const ATTACHMENT_TYPE_LABEL: Record<string, string> = {
   orcamento: "Orçamento",
 };
 
-async function renderProblemaDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ProblemaDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await createClient();
 
@@ -41,14 +39,9 @@ async function renderProblemaDetailPage({ params }: { params: Promise<{ id: stri
     .eq("entity_id", id)
     .returns<Attachment[]>();
 
-  // Arquivos privados: cada visualização usa um link temporário (1 hora).
-  const caminhos = (attachments ?? []).map((a) => a.storage_path);
-  const { data: links } = caminhos.length
-    ? await supabase.storage.from("attachments").createSignedUrls(caminhos, 3600)
-    : { data: [] as { path: string | null; signedUrl: string }[] };
   const attachmentsWithUrl = (attachments ?? []).map((a) => ({
     ...a,
-    url: links?.find((l) => l.path === a.storage_path)?.signedUrl ?? "#",
+    url: supabase.storage.from("attachments").getPublicUrl(a.storage_path).data.publicUrl,
   }));
 
   const resolveAction = updateIssueStatus.bind(null, id, "resolvido");
@@ -64,7 +57,7 @@ async function renderProblemaDetailPage({ params }: { params: Promise<{ id: stri
             <Badge className="bg-gray-100 text-gray-600">{CORRECTIVE_STATUS_LABEL[issue.status]}</Badge>
           </div>
           {issue.vehicles ? (
-            <Link href={`/veiculos/detalhe?id=${issue.vehicle_id}`} className="text-sm text-brand-600 hover:underline">
+            <Link href={`/veiculos/${issue.vehicle_id}`} className="text-sm text-brand-600 hover:underline">
               {issue.vehicles.numero_interno ?? issue.vehicles.identificador} — {issue.vehicles.nome ?? issue.vehicles.identificador}
             </Link>
           ) : null}
@@ -124,8 +117,4 @@ async function renderProblemaDetailPage({ params }: { params: Promise<{ id: stri
       </Card>
     </div>
   );
-}
-
-export default function ProblemaDetailPage() {
-  return <PaginaCliente render={renderProblemaDetailPage as never} />;
 }

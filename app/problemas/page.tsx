@@ -1,6 +1,3 @@
-"use client";
-
-import { PaginaCliente } from "@/lib/pagina";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/Card";
@@ -12,10 +9,11 @@ import { formatDate } from "@/lib/format";
 import { CORRECTIVE_STATUS_LABEL, PRIORIDADE_COLOR, PRIORIDADE_LABEL } from "@/lib/labels";
 import type { CorrectiveIssue, CorrectiveStatus, Prioridade, Vehicle } from "@/lib/types";
 
+export const revalidate = 0;
 
 type IssueWithVehicle = CorrectiveIssue & { vehicles: Pick<Vehicle, "nome" | "identificador" | "numero_interno"> | null };
 
-async function renderProblemasPage({
+export default async function ProblemasPage({
   searchParams,
 }: {
   searchParams: Promise<{ status?: string; prioridade?: string }>;
@@ -77,7 +75,7 @@ async function renderProblemasPage({
           <ul className="divide-y divide-gray-100">
             {issues.map((i) => (
               <li key={i.id}>
-                <Link href={`/problemas/detalhe?id=${i.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-gray-50">
+                <Link href={`/problemas/${i.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-gray-50">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-gray-900">
                       {i.vehicles?.numero_interno ?? i.vehicles?.identificador} — {i.descricao}
@@ -95,8 +93,4 @@ async function renderProblemasPage({
       )}
     </div>
   );
-}
-
-export default function ProblemasPage() {
-  return <PaginaCliente render={renderProblemasPage as never} />;
 }

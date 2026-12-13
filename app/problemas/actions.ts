@@ -1,6 +1,8 @@
-import { revalidatePath } from "@/lib/pagina";
+"use server";
+
+import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { exigirPerfil } from "@/lib/auth";
+import { exigirAprovado } from "@/lib/auth";
 import type { Prioridade } from "@/lib/types";
 
 type ActionResult = { error?: string; id?: string };
@@ -47,7 +49,7 @@ async function uploadAttachments(
 }
 
 export async function createIssue(formData: FormData): Promise<ActionResult> {
-  const acesso = await exigirPerfil("admin", "operacional");
+  const acesso = await exigirAprovado();
   if (acesso) return { error: acesso };
 
   const supabase = await createClient();
@@ -75,13 +77,13 @@ export async function createIssue(formData: FormData): Promise<ActionResult> {
   await uploadAttachments(supabase, data!.id, formData);
 
   revalidatePath("/problemas");
-  revalidatePath(`/veiculos/detalhe?id=${vehicleId}`);
+  revalidatePath(`/veiculos/${vehicleId}`);
   revalidatePath("/");
   return { id: data!.id };
 }
 
 export async function updateIssueStatus(issueId: string, status: "aberto" | "resolvido"): Promise<ActionResult> {
-  const acesso = await exigirPerfil("admin", "operacional");
+  const acesso = await exigirAprovado();
   if (acesso) return { error: acesso };
 
   const supabase = await createClient();
@@ -95,8 +97,8 @@ export async function updateIssueStatus(issueId: string, status: "aberto" | "res
   if (error) return { error: `Não foi possível atualizar o status: ${error.message}` };
 
   revalidatePath("/problemas");
-  revalidatePath(`/problemas/detalhe?id=${issueId}`);
-  if (data?.vehicle_id) revalidatePath(`/veiculos/detalhe?id=${data.vehicle_id}`);
+  revalidatePath(`/problemas/${issueId}`);
+  if (data?.vehicle_id) revalidatePath(`/veiculos/${data.vehicle_id}`);
   revalidatePath("/");
   return { id: issueId };
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import { recarregar } from "@/lib/pagina";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { FieldGroup, Select } from "@/components/ui/Field";
@@ -56,7 +55,7 @@ export function CorrectOrderForm({
             return;
           }
           setAberto(false);
-          recarregar();
+          router.refresh();
         });
       }}
       className="space-y-3 rounded-lg border border-gray-200 p-3"

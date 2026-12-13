@@ -1,4 +1,6 @@
-import { revalidatePath } from "@/lib/pagina";
+"use server";
+
+import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { exigirAdmin } from "@/lib/auth";
 

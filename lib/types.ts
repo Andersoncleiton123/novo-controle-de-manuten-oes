@@ -269,9 +269,8 @@ export type Profile = {
   id: string;
   email: string;
   nome: string | null;
-  perfil: "admin" | "financeiro" | "operacional" | "diretoria";
+  perfil: "admin" | "consultor";
   aprovado: boolean;
-  ativo: boolean;
   created_at: string;
 };
 

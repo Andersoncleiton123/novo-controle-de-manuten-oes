@@ -1,9 +1,6 @@
-"use client";
-
-import { PaginaCliente } from "@/lib/pagina";
 import Link from "next/link";
 import { isAdmin } from "@/lib/auth";
-import { notFound } from "@/lib/pagina";
+import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { LinkButton } from "@/components/ui/Button";
@@ -17,8 +14,9 @@ import { formatDate, formatHoras, formatKm } from "@/lib/format";
 import { NIVEL_ALERTA_COLOR, NIVEL_ALERTA_LABEL } from "@/lib/labels";
 import type { MaintenancePlan, Vehicle, VehiclePlanStatus } from "@/lib/types";
 
+export const revalidate = 0;
 
-async function renderPlanoDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function PlanoDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await createClient();
   const admin = await isAdmin();
@@ -53,7 +51,7 @@ async function renderPlanoDetailPage({ params }: { params: Promise<{ id: string 
           {plan.descricao ? <p className="text-sm text-gray-500">{plan.descricao}</p> : null}
         </div>
         {admin ? (
-          <LinkButton href={`/planos/editar?id=${id}`} variant="secondary" size="sm">
+          <LinkButton href={`/planos/${id}/editar`} variant="secondary" size="sm">
             Editar plano
           </LinkButton>
         ) : null}
@@ -93,7 +91,7 @@ async function renderPlanoDetailPage({ params }: { params: Promise<{ id: string 
                   <div className="flex min-w-0 items-center gap-3">
                     <PlacaMercosul placa={v.vehicle_placa} />
                     <div className="min-w-0">
-                    <Link href={`/veiculos/detalhe?id=${v.vehicle_id}`} className="text-sm font-medium text-gray-900 hover:text-brand-700">
+                    <Link href={`/veiculos/${v.vehicle_id}`} className="text-sm font-medium text-gray-900 hover:text-brand-700">
                       {v.vehicle_nome ?? v.vehicle_placa}
                     </Link>
                     <p className="text-xs text-gray-500">
@@ -127,8 +125,4 @@ async function renderPlanoDetailPage({ params }: { params: Promise<{ id: string 
       ) : null}
     </div>
   );
-}
-
-export default function PlanoDetailPage() {
-  return <PaginaCliente render={renderPlanoDetailPage as never} />;
 }

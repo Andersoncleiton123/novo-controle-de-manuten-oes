@@ -1,6 +1,5 @@
 "use client";
 
-import { recarregar } from "@/lib/pagina";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { FieldGroup, Input } from "@/components/ui/Field";
@@ -66,7 +65,7 @@ export function CloseOrderForm({
             return;
           }
           setAberto(false);
-          recarregar();
+          router.refresh();
         });
       }}
       className="space-y-3"

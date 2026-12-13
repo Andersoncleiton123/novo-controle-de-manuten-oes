@@ -1,9 +1,6 @@
-"use client";
-
-import { PaginaCliente } from "@/lib/pagina";
 import { LoginForm } from "@/components/auth/LoginForm";
 
-async function renderLoginPage({ searchParams }: { searchParams: Promise<{ msg?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ msg?: string }> }) {
   const { msg } = await searchParams;
   const aviso =
     msg === "confirmado"
@@ -18,10 +15,10 @@ async function renderLoginPage({ searchParams }: { searchParams: Promise<{ msg?:
       <div className="w-full max-w-sm space-y-5">
         <div className="flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icons/icon-192.png" alt="UNIC CAR" className="h-10 w-10 rounded-lg" />
+          <img src="/icons/icon-192.png" alt="Unic Service" className="h-10 w-10 rounded-lg" />
           <div>
-            <p className="text-base font-semibold text-gray-900">UNIC CAR</p>
-            <p className="text-xs text-gray-500">Gestão Empresarial</p>
+            <p className="text-base font-semibold text-gray-900">Unic Service</p>
+            <p className="text-xs text-gray-500">Controle de Manutenção</p>
           </div>
         </div>
         {aviso ? <div className="rounded-lg bg-blue-50 px-3 py-2 text-sm text-blue-800">{aviso}</div> : null}
@@ -29,8 +26,4 @@ async function renderLoginPage({ searchParams }: { searchParams: Promise<{ msg?:
       </div>
     </div>
   );
-}
-
-export default function LoginPage() {
-  return <PaginaCliente render={renderLoginPage as never} />;
 }

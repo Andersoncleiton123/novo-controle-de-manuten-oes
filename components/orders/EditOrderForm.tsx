@@ -1,6 +1,5 @@
 "use client";
 
-import { recarregar } from "@/lib/pagina";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Pencil } from "lucide-react";
@@ -70,7 +69,7 @@ export function EditOrderForm({
             return;
           }
           setEditing(false);
-          recarregar();
+          router.refresh();
         });
       }}
       className="space-y-4"

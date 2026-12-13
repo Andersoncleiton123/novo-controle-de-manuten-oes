@@ -1,6 +1,5 @@
 "use client";
 
-import { recarregar } from "@/lib/pagina";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Pencil } from "lucide-react";
@@ -43,7 +42,7 @@ export function EditableItemRow({
                   return;
                 }
                 setEditing(false);
-                recarregar();
+                router.refresh();
               });
             }}
             className="grid grid-cols-2 gap-2 sm:grid-cols-6"

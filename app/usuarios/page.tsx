@@ -1,7 +1,4 @@
-"use client";
-
-import { PaginaCliente } from "@/lib/pagina";
-import { notFound } from "@/lib/pagina";
+import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/auth";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
@@ -10,7 +7,7 @@ import { UsuarioRow } from "@/components/auth/UsuarioRow";
 import { atualizarUsuario } from "@/app/usuarios/actions";
 import type { Profile } from "@/lib/types";
 
-async function renderUsuariosPage() {
+export default async function UsuariosPage() {
   if (!(await isAdmin())) notFound();
   const supabase = await createClient();
   const { data: usuarios } = await supabase
@@ -53,8 +50,4 @@ async function renderUsuariosPage() {
       </Card>
     </div>
   );
-}
-
-export default function UsuariosPage() {
-  return <PaginaCliente render={renderUsuariosPage as never} />;
 }

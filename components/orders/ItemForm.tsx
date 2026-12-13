@@ -1,6 +1,5 @@
 "use client";
 
-import { recarregar } from "@/lib/pagina";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Input } from "@/components/ui/Field";
@@ -27,7 +26,7 @@ export function ItemForm({ action }: { action: (formData: FormData) => Promise<A
             return;
           }
           form.reset();
-          recarregar();
+          router.refresh();
         });
       }}
       className="grid grid-cols-2 gap-2 border-t border-gray-100 px-4 py-3 sm:grid-cols-6"

@@ -1,7 +1,4 @@
-"use client";
-
-import { PaginaCliente } from "@/lib/pagina";
-import { notFound } from "@/lib/pagina";
+import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/auth";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
@@ -9,8 +6,9 @@ import { AlertSettingsForm } from "@/components/settings/AlertSettingsForm";
 import { updateAlertSettings } from "@/app/configuracoes/actions";
 import type { AlertSettings } from "@/lib/types";
 
+export const revalidate = 0;
 
-async function renderConfiguracoesPage() {
+export default async function ConfiguracoesPage() {
   if (!(await isAdmin())) notFound();
   const supabase = await createClient();
   const { data: settings } = await supabase.from("alert_settings").select("*").eq("id", 1).single<AlertSettings>();
@@ -29,8 +27,4 @@ async function renderConfiguracoesPage() {
       </Card>
     </div>
   );
-}
-
-export default function ConfiguracoesPage() {
-  return <PaginaCliente render={renderConfiguracoesPage as never} />;
 }

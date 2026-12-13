@@ -1,7 +1,4 @@
-"use client";
-
-import { PaginaCliente } from "@/lib/pagina";
-import { notFound } from "@/lib/pagina";
+import { notFound } from "next/navigation";
 import { isAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
@@ -9,7 +6,7 @@ import { PlanForm } from "@/components/plans/PlanForm";
 import { updatePlan } from "@/app/planos/actions";
 import type { MaintenancePlan } from "@/lib/types";
 
-async function renderEditarPlanoPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function EditarPlanoPage({ params }: { params: Promise<{ id: string }> }) {
   if (!(await isAdmin())) notFound();
   const { id } = await params;
   const supabase = await createClient();
@@ -33,8 +30,4 @@ async function renderEditarPlanoPage({ params }: { params: Promise<{ id: string 
       </Card>
     </div>
   );
-}
-
-export default function EditarPlanoPage() {
-  return <PaginaCliente render={renderEditarPlanoPage as never} />;
 }

@@ -1,7 +1,4 @@
-"use client";
-
-import { PaginaCliente } from "@/lib/pagina";
-import { notFound } from "@/lib/pagina";
+import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/auth";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
@@ -9,7 +6,7 @@ import { VehicleForm } from "@/components/vehicles/VehicleForm";
 import { createVehicle } from "@/app/veiculos/actions";
 import type { Vehicle, VehicleTipo } from "@/lib/types";
 
-async function renderNovoVeiculoPage({ searchParams }: { searchParams: Promise<{ tipo?: string }> }) {
+export default async function NovoVeiculoPage({ searchParams }: { searchParams: Promise<{ tipo?: string }> }) {
   if (!(await isAdmin())) notFound();
   const { tipo } = await searchParams;
   const defaultTipo: VehicleTipo = tipo === "veiculo" ? "veiculo" : "betoneira";
@@ -41,8 +38,4 @@ async function renderNovoVeiculoPage({ searchParams }: { searchParams: Promise<{
       </Card>
     </div>
   );
-}
-
-export default function NovoVeiculoPage() {
-  return <PaginaCliente render={renderNovoVeiculoPage as never} />;
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import { recarregar } from "@/lib/pagina";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { FieldGroup, Input, Textarea } from "@/components/ui/Field";
@@ -39,8 +38,8 @@ export function MeasurementForm({
             setError(result.error);
             return;
           }
-          router.push(`/veiculos/detalhe?id=${vehicleId}`);
-          recarregar();
+          router.push(`/veiculos/${vehicleId}`);
+          router.refresh();
         });
       }}
       className="space-y-4"

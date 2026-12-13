@@ -1,6 +1,3 @@
-"use client";
-
-import { PaginaCliente } from "@/lib/pagina";
 import Link from "next/link";
 import { isAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -11,8 +8,9 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { formatHoras, formatKm } from "@/lib/format";
 import type { MaintenancePlan } from "@/lib/types";
 
+export const revalidate = 0;
 
-async function renderPlanosPage() {
+export default async function PlanosPage() {
   const supabase = await createClient();
   const { data: plans } = await supabase
     .from("maintenance_plans")
@@ -35,7 +33,7 @@ async function renderPlanosPage() {
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {plans.map((p) => (
-            <Link key={p.id} href={`/planos/detalhe?id=${p.id}`}>
+            <Link key={p.id} href={`/planos/${p.id}`}>
               <Card className="h-full p-4 transition-shadow hover:shadow-md">
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-sm font-semibold text-gray-900">{p.nome}</p>
@@ -54,8 +52,4 @@ async function renderPlanosPage() {
       )}
     </div>
   );
-}
-
-export default function PlanosPage() {
-  return <PaginaCliente render={renderPlanosPage as never} />;
 }
